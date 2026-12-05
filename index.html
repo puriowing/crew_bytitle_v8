@@ -4798,7 +4798,7 @@ const attrNote=base=>`<div class="note">数字は各行の中での割合（年�
 /* 観客ページ：どこでエンゲージメントした人かを、1枚でくらべる */
 I('audience','u_attrx','ユーザー属性のくらべ（どこでエンゲージメントした人か）',12,[],(T,d)=>{const base=attrOf(T,'view');
   const K=['ad','tv','cin','buzz','eng','fX','fIG','fTT','fYT','site'];
-  return {d:`性別・年代を、接点ごとに並べています。基準＝${d>=0?'観た人（推定）':'観た人（類似作から推定）'}`,h:xtw(attrHead('接点',1)+K.map(k=>attrRow(ATTR_K[k].n,attrOf(T,k),base)).join('')+`<tr class="cur">${attrRow(`<b>${ATTR_K.view.n}</b>`,base).slice(4)}`,'at-t x-nw')+attrNote('観た人')+`<div class="note">出どころ：広告＝データポータル（広告の性別・年代）／X話題＝SNS計測／フォロワー＝各SNSのインサイト／公式サイト＝GA4／観た人＝鑑賞後アンケート（CAST）。いずれも見本の数字です。</div>`}});
+  return {d:`性別・年代を、接点ごとに並べています。基準＝${d>=0?'観た人（推定）':'観た人（類似作から推定）'}`,h:xtw(attrHead('接点',1)+K.map(k=>attrRow(ATTR_K[k].n,attrOf(T,k),base)).join('')+`<tr class="cur">${attrRow(`<b>${ATTR_K.view.n}</b>`,base).slice(4)}`,'at-t x-nw')+attrNote('観た人')+`<div class="note">出どころ：広告＝データポータル（広告の性別・年代）／X話題＝SNS計測／フォロワー＝各SNSのインサイト／公式サイト＝GA4／観た人＝鑑賞後アンケート${S.client?'':'（CAST）'}。いずれも見本の数字です。</div>`}});
 {const it=ITEMS.splice(ITEMS.findIndex(x=>x.id==='u_attrx'),1)[0];ITEMS.splice(ITEMS.findIndex(x=>x.page==='audience'),0,it)}
 
 /* 施策・解禁ページ：施策ごとにエンゲージメントしたユーザー */
@@ -4986,7 +4986,7 @@ I('pos','s_trend','推移でくらべる',12,[],(T,d)=>{const L=slList(T),k=S.sk
 I('pos','s_sov','話題のシェアの推移',7,[],(T,d)=>{const L=slList(T),wk=[];for(let w=Math.max(W0,wkOf(d)-7);w<=wkOf(d);w++){const s=L.map(c=>c.me?xsum(T,'buzz',w*7,Math.min(w*7+6,d)):xsum(c.X,'buzz',w*7-c.off,Math.min(w*7+6,d)-c.off));wk.push({w,s,t:sumA(s)||1})}
   return {d:'週ごと・X話題の投稿数の割合（同じ日付でくらべています）',h:`<div class="sov">${wk.map(x=>`<div class="sov-r"><span class="sov-l">${md(dateOf(T,x.w*7))}週</span><span class="stack">${x.s.map((s,i)=>`<span style="width:${s/x.t*100}%;background:${L[i].col}" title="${L[i].name} ${Math.round(s/x.t*100)}%">${s/x.t>.12?Math.round(s/x.t*100)+'%':''}</span>`).join('')}</span></div>`).join('')}</div><div class="lg">${L.map(c=>`<span><i style="background:${c.col}"></i>${c.me?'この作品':c.name}</span>`).join('')}</div>`}},{hd:SL_HD});
 I('pos','s_data','使っているデータ',5,[],(T,d)=>({d:'ほかの配給会社の作品でも、だれでも見られる数字だけ',h:`<div class="sub-h">使っているもの（公開データ）</div><ul class="sl-ul"><li>X話題の投稿数・投稿者数（SNSの計測ツール）</li><li>検索の指数（Googleトレンド）</li><li>Clip!・Mark!・点数（Filmarks）</li><li>YouTube公式予告の再生数（公開値）</li><li>公式Xのフォロワー・投稿のエンゲージメント（公開値）</li><li>映画メディアの記事数</li><li>スクリーン数（上映スケジュール）・興収（公表されるランキング）</li></ul>
-  <div class="sub-h">使っていないもの（社内・非公開のデータ）</div><ul class="sl-ul no"><li>広告の量・費用（データポータルの広告）</li><li>公式サイトのアクセス（GA4）</li><li>宣伝費・TVの出稿</li><li>鑑賞意向調査・鑑賞後アンケート（KARTE・CAST）</li><li>チケット・前売りの販売</li></ul><div class="note">この作品の欄も、くらべ方をそろえるため、同じ公開データだけで出しています。</div>`}),{hd:SL_HD});
+  <div class="sub-h">使っていないもの（社内・非公開のデータ）</div><ul class="sl-ul no"><li>広告の量・費用（データポータルの広告）</li><li>公式サイトのアクセス（GA4）</li><li>宣伝費・TVの出稿</li><li>鑑賞意向調査・鑑賞後アンケート${S.client?'':'（KARTE・CAST）'}</li><li>チケット・前売りの販売</li></ul><div class="note">この作品の欄も、くらべ方をそろえるため、同じ公開データだけで出しています。</div>`}),{hd:SL_HD});
 Object.assign(SRC_USE,{s_tbl:[3,'Q',4,'Y','F','M','S','K'],s_trend:[3,'Q',4,'Y','F','M','K'],s_sov:[3],s_data:[]});
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-xsm],[data-xsk]');if(!t)return;ev.stopPropagation();ev.preventDefault();if(t.dataset.xsm)S.sm=t.dataset.xsm;if(t.dataset.xsk)S.sk=t.dataset.xsk;render()},true);
 {const ids=['s_tbl','s_trend','s_sov','s_data'],its=ids.map(id=>ITEMS.splice(ITEMS.findIndex(x=>x.id===id),1)[0]);let j=-1;ITEMS.forEach((x,i)=>{if(x.page==='pos')j=i});ITEMS.splice(j+1,0,...its)}
@@ -5121,7 +5121,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-ktp],[da
     <div class="rp-img"><span class="rp-rib">公開後のイメージ｜前作『${P.name}』の公開${D+1}日目の数字で表示</span>
       <div class="rp-sec"><div class="rp-h"><b>各SNSの声（公開後）</b><span>${a.d}</span></div>${a.h}</div>
       <div class="rp-sec"><div class="rp-h"><b>レビュー</b><span>${b.d}</span></div>${b.h}</div>
-      <div class="rp-sec"><div class="rp-h"><b>そのほか公開後に加わるもの（調査・くわしく見る）</b></div><div class="rp-more">${['満足度とすすめたい度（CAST）','誰がすすめてくれるか','評価の急変アラート','Mark!（観た記録）の伸び方','点を上げる話題・下げる話題','口コミは届いているか','リピート'].map(x=>`<span>${x}</span>`).join('')}</div></div></div>`}}}}
+      <div class="rp-sec"><div class="rp-h"><b>そのほか公開後に加わるもの（調査・くわしく見る）</b></div><div class="rp-more">${(has(2)?[S.client?'満足度とすすめたい度':'満足度とすすめたい度（CAST）']:[]).concat(['誰がすすめてくれるか','評価の急変アラート','Mark!（観た記録）の伸び方','点を上げる話題・下げる話題','口コミは届いているか','リピート']).map(x=>`<span>${x}</span>`).join('')}</div></div></div>`}}}}
 
 /* ================= v8.16 評判：全媒体のまとめ（ポジティブ／ネガティブ／その他）→ 客層の傾向 → 媒体別・レビューサイト別 ================= */
 const RT_DEF={
@@ -5159,7 +5159,7 @@ I('repute','rp_seg','刺さった客層・ネガティブ寄りの客層',12,[],
       <div class="ai-n info" style="margin-top:8px"><b><span class="ai-ic sm">AI</span> 宣伝への示唆</b><span>${pos[0].age}${pos[0].s?'女性':'男性'}に強く刺さっています。この層の言葉（${segTopic(pos[0],'pos')[0]}）を使った口コミ訴求の素材を、同じ層が多い媒体に出す候補です。${neg[0].age}${neg[0].s?'女性':'男性'}は「${segTopic(neg[0],'neg')[0]}」の不満が目立つため、この層への広告は抑えるか、期待のずれを正す訴求に切り替える候補です。</span></div></div></div>`}},{when:'post'});
 /* 媒体別・レビューサイト別：特徴を足す */
 const PF_FEAT={X:'考察やネタバレの議論が多い。拡散が速く、否定的な声も広がりやすい',Instagram:'映像・ポスターの美しさと「誰と観たか」の投稿が中心。女性が多く好意的',TikTok:'泣いた・感動したリアクション動画が拡散。10〜20代が中心',YouTube:'予告や特別映像へのコメント。観た後の答え合わせと考察が多い'};
-const RV_FEAT={Filmarks:'映画好きが多く、点数は辛め。レビューの文章が長く、具体的な不満も出やすい','映画.com':'幅広い層。総合的な満足度が反映されやすい','Yahoo!映画':'ライト層が多く、点数のばらつきが大きい。家族向け・話題作で点が上がりやすい'};
+const RV_FEAT={Filmarks:'映画好きが多く、点数は辛め。レビューの文章が長く、具体的な不満も出やすい','映画.com':'幅広い層。総合的な評価が反映されやすい','Yahoo!映画':'ライト層が多く、点数のばらつきが大きい。家族向け・話題作で点が上がりやすい'};
 {const s=ITEMS.find(x=>x.id==='rp_sns');if(s){s.t='媒体別の傾向';s.hd='くわしく：媒体別・レビューサイト別';const f0=s.fn;s.fn=(T,d)=>{const o=f0(T,d);return {d:o.d,h:o.h.replace(/<td class="nw">(<i class="cdot"[^>]*><\/i>)(X|Instagram|TikTok|YouTube)(<small[^>]*>[^<]*<\/small>)<\/td>/g,(m,a,pf,sm)=>`<td class="nw">${a}${pf}${sm}<small class="rp-feat">${PF_FEAT[pf]}</small></td>`)}}}}
 {const s=ITEMS.find(x=>x.id==='rp_review');if(s){s.t='レビューサイト別の傾向';s.hd='くわしく：媒体別・レビューサイト別';const f0=s.fn;s.fn=(T,d)=>{const o=f0(T,d);return {d:o.d,h:o.h.replace(/<tr><td>(Filmarks|映画\.com|Yahoo!映画)<\/td>/g,(m,n)=>`<tr><td>${n}<small class="rp-feat">${RV_FEAT[n]}</small></td>`)}}}}
 Object.assign(SRC_USE,{rp_sum:[3,4],rp_seg:[3,4,2]});
