@@ -5318,6 +5318,11 @@ const hvAttr=(labels,series,u)=>{const S2=series.map(s=>({n:s.n||(s.dash?'目標
   document.addEventListener('touchstart',ev=>{const ch=ev.target.closest&&ev.target.closest('.ch[data-hv]');if(ch&&ev.target.closest('.ch-plot'))show(ch,ev.touches[0].clientX);else if(tip&&!tip.contains(ev.target)){document.querySelectorAll('.hv-g').forEach(g=>g.hidden=true);tip.hidden=true}},{passive:true});
   addEventListener('scroll',()=>{if(tip&&!tip.hidden){tip.hidden=true;document.querySelectorAll('.hv-g').forEach(g=>g.hidden=true)}},{passive:true})}
 
+/* 探す窓：v8でなくなったカードの旧名称を、いまの置き場所へ読み替える */
+{const TO={a_score:'h_verdict',h_goal:'h_fc',h_all:'h_team',h_nums:'h_team',h_views:'h_team',h_posts:'t_break',d_owned:'t_trend',d_plat:'t_break',cr_posts:'t_break',d_trend:'t_trend',d_camp:'t_break',d_lift:'t_link',d_demo:'t_attr',i_buzz:'og_buzz',i_words:'rp_sum',i_rwords:'rp_sum',i_sent:'rp_sum',a_flow:'x_fc3',u_pre3:'u_format',u_rival:'o_comp',u_creative:'cr_rank',d_exposed:'t_link',u_items:'t_data',o_cmpaud:'u_overlap',o_slate:'o_comp',o_cmpts:'x_curve',o_mult:'o_two',o_curve:'h_bo'},
+  BY={'指名検索':'og_search','投下 → オーガニック（自走したか）':'og_sum','エンゲージメントの中身（話題 × 指名検索）':'og_sum','期待の声（公開前・SNS）':'k_voice','SNSライブウォール':'k_voice','トレンドの言葉・ハッシュタグ':'k_words','満足度・推奨・観客の重なり':'o_simsat'};
+  Object.keys(ALIAS).forEach(k=>{const to=BY[k]||TO[ALIAS[k]];if(to&&ITEMS.some(x=>x.id===to))ALIAS[k]=to})}
+
 evLoad();appLoad();S.day=cur().today;render();
 </script>
 </body>
