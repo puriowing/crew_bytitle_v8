@@ -1640,6 +1640,26 @@ table.wk-t td.bm-c{color:#7a5a6e}
   #it-rp_sns td.tc-main{white-space:normal}
   #it-rp_sns .pn-bar{display:flex;width:100%}
 }
+
+/* v8.27 左の色線をやめ、薄い背景と細い枠で区別する */
+.ai-n{border:1px solid var(--rule);border-left-width:1px;background:#faf9f6}
+.ai-n.good{background:var(--goodfill);border-color:var(--goodln)}
+.ai-n.warn{background:var(--warnfill);border-color:var(--warnln)}
+.ai-n.bad{background:var(--badfill);border-color:var(--badln)}
+.ai-n.info{background:#f4f2fb;border-color:#dcd6f3}
+.vx{border:1px solid var(--rule);border-left-width:1px;background:#faf9f6}
+.vx.p{background:var(--goodfill);border-color:var(--goodln)}
+.vx.n{background:var(--badfill);border-color:var(--badln)}
+.vx.u{background:var(--neufill);border-color:var(--rule)}
+.rs-k.g-pos,.rs-k.g-neg{border-left:1px solid var(--rule)}
+.rs-k.g-pos{background:var(--goodfill);border-color:var(--goodln)}
+.rs-k.g-neg{background:var(--badfill);border-color:var(--badln)}
+.g-hd{border-left:0;padding-left:0;display:flex;align-items:center;gap:12px}
+.g-hd::after{content:'';flex:1;height:1px;background:var(--rule2)}
+.voice div{border-left:0;border-radius:8px;background:var(--neufill)}
+.vq figure{border-left-width:1px}
+.cp-k{border-left:0;padding-left:0}
+.rp-sec h2{border-left:0;padding-left:0;border-bottom:1px solid var(--rule2);padding-bottom:4px}
 </style>
 </head>
 <body>
