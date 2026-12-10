@@ -1660,6 +1660,25 @@ table.wk-t td.bm-c{color:#7a5a6e}
 .vq figure{border-left-width:1px}
 .cp-k{border-left:0;padding-left:0}
 .rp-sec h2{border-left:0;padding-left:0;border-bottom:1px solid var(--rule2);padding-bottom:4px}
+
+/* v8.28 期間はヘッダーから外し、効くカードの見出しへ／スマホの上部は「作品」と「日付」の2行 */
+#perTop{display:none!important}
+.dstep{display:none}
+@media(max-width:900px){
+  #mDate,.top .plan-btn,body.plan-mode .top .plan-btn{display:none!important}
+  .mode-m{display:none!important}
+  body.plan-mode .mode-m{display:flex!important}
+  .top .datebox{display:flex!important;width:100%;align-items:center;gap:6px;padding:0;margin:0}
+  body.plan-mode .top .datebox{display:none!important}
+  .datebox .dstep{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-size:12px;padding:0}
+  .datebox .dstep:disabled{opacity:.35}
+  .datebox #dstepP{order:1}.datebox #dateLbl{order:2;font-size:13px;font-weight:700;color:#fff;min-width:38px;text-align:center}.datebox #phaseChip{order:3;font-size:11px;padding:3px 8px}.datebox #dstepN{order:4}
+  .datebox input[type=range]{order:5;flex:1;min-width:0;width:auto}
+  .datebox #btnToday{order:6;flex:none}
+  .top-in>*{order:0}
+  .top-in #mMore{order:1;margin-left:auto}
+  .top .datebox{order:2}
+}
 </style>
 </head>
 <body>
@@ -5461,6 +5480,15 @@ const hvAttr=(labels,series,u)=>{const S2=series.map(s=>({n:s.n||(s.dash?'目標
       [...sn.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.l=H[i]||'';if(i===0)c.classList.add('tc-main')}));sn.classList.add('ex-list')}};
   const _r=render;render=function(){_r();place();if(mob())fixRepute()};
   matchMedia('(max-width:900px)').addEventListener('change',()=>{close();render()})}
+
+/* v8.28 期間はヘッダーから外す（効くカードには元から切り替えあり）／スマホは日付を1日ずつ送れるように */
+{const db=$('.datebox'),dy=$('#day');
+  db.insertAdjacentHTML('afterbegin','<button class="dstep" id="dstepP" aria-label="前の日">◀</button><button class="dstep" id="dstepN" aria-label="次の日">▶</button>');
+  const step=k=>{const v=Math.max(+dy.min,Math.min(+dy.max,S.day+k));if(v!==S.day){S.day=v;render()}};
+  $('#dstepP').onclick=()=>step(-1);$('#dstepN').onclick=()=>step(1);
+  const _r=render;render=function(){_r();
+    $('#dstepP').disabled=S.day<=+dy.min;$('#dstepN').disabled=S.day>=+dy.max;
+    document.documentElement.style.setProperty('--toph',$('.top').offsetHeight+'px')}}
 evLoad();appLoad();if(S.page==='plan'||S.page==='check')S.page='home';S.day=cur().today;render();
 </script>
 </body>
