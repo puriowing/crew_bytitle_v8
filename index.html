@@ -1679,6 +1679,12 @@ table.wk-t td.bm-c{color:#7a5a6e}
   .top-in #mMore{order:1;margin-left:auto}
   .top .datebox{order:2}
 }
+
+/* v8.29 スマホ：「この先は見本の数字」は文字を出さず、公開日数のチップの色で示す（各カードの出典欄には文字で出る） */
+@media(max-width:900px){
+  .datebox #dateLbl .fut{display:none}
+  body.d-fut .datebox #phaseChip{background:#f3dfae;color:#4a3a10;border-color:#f3dfae}
+}
 </style>
 </head>
 <body>
@@ -5489,6 +5495,7 @@ const hvAttr=(labels,series,u)=>{const S2=series.map(s=>({n:s.n||(s.dash?'目標
   const _r=render;render=function(){_r();
     $('#dstepP').disabled=S.day<=+dy.min;$('#dstepN').disabled=S.day>=+dy.max;
     document.documentElement.style.setProperty('--toph',$('.top').offsetHeight+'px')}}
+{const _r=render;render=function(){_r();document.body.classList.toggle('d-fut',S.day>cur().today)}}
 evLoad();appLoad();if(S.page==='plan'||S.page==='check')S.page='home';S.day=cur().today;render();
 </script>
 </body>
