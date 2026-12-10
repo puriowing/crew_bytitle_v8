@@ -1589,6 +1589,57 @@ table.wk-t td.bm-c{color:#7a5a6e}
   .m-sub button{flex:none;border:1px solid var(--rule2);background:#fff;color:var(--sub);border-radius:999px;padding:6px 14px;font:700 12.5px 'Zen Maru Gothic',sans-serif;white-space:nowrap}
   .m-sub button.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent2)}
 }
+
+/* v8.26 スマホ：画面の切り替えは「…」の中へ、「…」は縦に並ぶメニュー、評判ページの表と帯 */
+#mSheet,#mDim{display:none}
+@media(max-width:900px){
+  .mode-m .mode-sw{display:none}
+  body.plan-mode .mode-m .mode-sw{display:inline-flex;flex:1}
+  body.plan-mode .mode-m .per-top{display:none}
+  .mode-m .per-top{flex:1;justify-content:space-between;padding:2px 2px 2px 12px}
+  .mode-m .per-top .per-l{display:inline}
+  #mDim{position:fixed;inset:0;z-index:33;background:rgba(20,24,22,.32)}
+  body.m-more #mDim{display:block}
+  #mSheet{position:fixed;left:8px;right:8px;top:calc(var(--toph,88px) + 6px);z-index:34;background:#fff;border-radius:16px;box-shadow:0 12px 32px rgba(30,30,20,.25);max-height:calc(100vh - var(--toph,88px) - 90px);overflow-y:auto;color:var(--ink);font-size:13.5px}
+  body.m-more #mSheet{display:block}
+  .ms-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px}
+  .ms-h b{font:700 14px 'Zen Maru Gothic',sans-serif}
+  .ms-x{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:18px;color:var(--sub)}
+  .ms-sec{padding:8px 14px 12px;border-top:1px solid var(--rule)}
+  .ms-sec:first-of-type{border-top:0}
+  .ms-l{font-size:11px;color:var(--sub);font-weight:700;margin-bottom:6px}
+  #mSheet .mode-sw{display:flex;width:100%;background:var(--neufill);border:0}
+  #mSheet .mode-sw button{flex:1;justify-content:center;color:var(--sub);padding:8px}
+  #mSheet .mode-sw button.on{background:#fff;color:var(--accent2)}
+  #mSheet .ms-list{padding:0}
+  #mSheet .ms-list .btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex!important;align-items:center;width:100%;padding:13px 14px;border-top:1px solid var(--rule);font-size:13.5px;color:var(--ink)}
+  #mSheet .ms-list .btn:first-child{border-top:0}
+  #mSheet .ms-list .btn::after{content:'›';margin-left:auto;color:var(--sub-weak);font-size:18px}
+  #mSheet .ms-list .btn b{margin:0 2px}
+  #mSheet .ms-list kbd{display:none}
+  #mSheet .ms-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  #mSheet #swNote{display:inline-flex!important;color:var(--ink);margin:0}
+  #mSheet #acctChip:not([hidden]){display:inline-flex!important;margin-bottom:8px;color:var(--ink);background:var(--neufill);border-color:var(--rule)}
+  #mSheet .internal{display:flex!important;flex-wrap:wrap;gap:8px;background:none;border:0;padding:0;color:var(--ink);font-size:12px}
+  #mSheet .internal select{max-width:100%;color:var(--ink);background:#fff;border:1px solid var(--rule2)}
+  #mSheet .internal .seg{background:var(--neufill);border-color:var(--rule)}
+  #mSheet .internal .seg button{color:var(--sub)}
+  #mSheet .internal .seg button.on{background:#fff;color:var(--accent2)}
+  #mSheet .internal .btn{color:var(--ink);border-color:var(--rule2);background:#fff}
+  /* 評判：帯の中に入らない文字は下に */
+  .m-clip{font-size:0!important}
+  .m-lg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 10px;font-size:11.5px;color:var(--ink2)}
+  .m-lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  /* 評判：客層の表は年代を縦に */
+  .rs-t.m-tr{width:100%}
+  .rs-t.m-tr td.rs-c{width:42%}
+  .rs-t.m-tr td.rs-c em{display:inline;margin-left:6px}
+  /* 評判：媒体別はカードに */
+  #it-rp_sns td.rp-v{grid-column:1/-1}
+  #it-rp_sns td .rp-feat{display:block;font-weight:400;font-size:11.5px;color:var(--sub);margin-top:2px;white-space:normal}
+  #it-rp_sns td.tc-main{white-space:normal}
+  #it-rp_sns .pn-bar{display:flex;width:100%}
+}
 </style>
 </head>
 <body>
@@ -5365,7 +5416,32 @@ const hvAttr=(labels,series,u)=>{const S2=series.map(s=>({n:s.n||(s.dash?'目標
         lead.classList.toggle('on',inG);
         if(inG&&tb.length>1){const pg=$('#page');if(pg)pg.insertAdjacentHTML('afterbegin',`<div class="m-sub">${tb.map((t,i)=>{const k=i?t.dataset.page:g[0];return `<button class="${k===S.page?'on':''}" data-page="${k}">${esc(t.querySelector('.tl').textContent)}</button>`}).join('')}</div>`)}}})};
   matchMedia('(max-width:900px)').addEventListener('change',()=>render())}
-evLoad();appLoad();S.day=cur().today;render();
+
+/* v8.26 スマホ：「…」は縦のメニュー（画面の切り替えもここ）／評判ページの表と帯をスマホ向けに */
+{const mob=()=>matchMedia('(max-width:900px)').matches;
+  const dim=document.createElement('div');dim.id='mDim';const sh=document.createElement('div');sh.id='mSheet';document.body.append(dim,sh);
+  sh.innerHTML=`<div class="ms-h"><b>メニュー</b><button class="ms-x" aria-label="閉じる">×</button></div><div class="ms-sec"><div class="ms-l">画面</div><div class="ms-mode"></div></div><div class="ms-sec ms-list"></div><div class="ms-sec ms-row"><span>説明と、使っているデータを表示</span><span class="ms-sw"></span></div><div class="ms-sec ms-int"><div class="ms-l">表示の切り替え</div></div>`;
+  const close=()=>{document.body.classList.remove('m-more');const b=$('#mMore');if(b)b.setAttribute('aria-expanded',false)};
+  dim.onclick=close;sh.querySelector('.ms-x').onclick=close;
+  window.addEventListener('click',ev=>{if(ev.target.closest('#mSheet')&&ev.target.closest('[data-mode],#btnPeers,#btnRpt,#btnSearch,#btnClient'))setTimeout(close,0)},true);
+  const MV=[['btnPeers','.ms-list'],['btnRpt','.ms-list'],['btnSearch','.ms-list'],['swNote','.ms-sw'],['acctChip','.ms-int']],AN=new Map();
+  const nodes=()=>MV.map(([id,slot])=>[$('#'+id),slot]).concat([[document.querySelector('.internal'),'.ms-int']]).filter(x=>x[0]);
+  const place=()=>{nodes().forEach(([el,slot])=>{if(!AN.has(el)){const c=document.createComment('m');el.parentNode.insertBefore(c,el);AN.set(el,c)}
+      if(mob()){const box=sh.querySelector(slot);if(el.parentNode!==box)box.appendChild(el)}else{const c=AN.get(el);if(el.parentNode!==c.parentNode||el.previousSibling!==c)c.parentNode.insertBefore(el,c.nextSibling)}});
+    sh.querySelector('.ms-mode').innerHTML=modeSw(S.page==='plan'||S.page==='check')};
+  const fixRepute=()=>{const pg=$('#page');if(!pg)return;
+    pg.querySelectorAll('.rt-bar,.stack').forEach(bar=>{const sp=[...bar.children].filter(x=>x.textContent.trim());if(!sp.length)return;let cut=false;
+      sp.forEach(x=>{if(x.scrollWidth>x.clientWidth+1){x.classList.add('m-clip');cut=true}});
+      if(cut&&!(bar.nextElementSibling&&bar.nextElementSibling.classList.contains('m-lg')))bar.insertAdjacentHTML('afterend',`<div class="m-lg">${sp.map(x=>`<span><i style="background:${x.style.background||getComputedStyle(x).backgroundColor}"></i>${esc(x.textContent)}</span>`).join('')}</div>`)});
+    pg.querySelectorAll('table.rs-t:not(.m-tr)').forEach(t=>{const R=[...t.rows];if(R.length<2)return;const H=[...R[0].cells];
+      let h=`<tr><th>年代</th>${R.slice(1).map(r=>`<th class="r">${r.cells[0].innerHTML}</th>`).join('')}</tr>`;
+      for(let c=1;c<H.length;c++)h+=`<tr><td class="nw"><b>${H[c].innerHTML}</b></td>${R.slice(1).map(r=>r.cells[c]?r.cells[c].outerHTML:'<td></td>').join('')}</tr>`;
+      t.tBodies[0].innerHTML=h;t.classList.add('m-tr');t.classList.remove('x-nw')});
+    const sn=pg.querySelector('#it-rp_sns table.ex-t:not(.ex-list)');if(sn){const H=[...sn.rows[0].cells].map(c=>c.textContent);
+      [...sn.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.l=H[i]||'';if(i===0)c.classList.add('tc-main')}));sn.classList.add('ex-list')}};
+  const _r=render;render=function(){_r();place();if(mob())fixRepute()};
+  matchMedia('(max-width:900px)').addEventListener('change',()=>{close();render()})}
+evLoad();appLoad();if(S.page==='plan'||S.page==='check')S.page='home';S.day=cur().today;render();
 </script>
 </body>
 </html>
