@@ -1685,6 +1685,15 @@ table.wk-t td.bm-c{color:#7a5a6e}
   .datebox #dateLbl .fut{display:none}
   body.d-fut .datebox #phaseChip{background:#f3dfae;color:#4a3a10;border-color:#f3dfae}
 }
+
+/* v8.30 スマホ：日付と「公開○日目」は押せない文字として2段で表示（先の日付は黄色の文字） */
+@media(max-width:900px){
+  .datebox .dlab{order:2;display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:62px;flex:none}
+  .datebox .dlab #dateLbl{font-size:14px;font-weight:700;color:#fff;min-width:0}
+  .datebox .dlab #phaseChip{all:unset;font-size:10.5px;color:rgba(255,255,255,.72);white-space:nowrap}
+  body.d-fut .datebox .dlab #phaseChip{background:none;color:#f3dfae;font-weight:700}
+  body.d-fut .datebox .dlab #dateLbl{color:#f3dfae}
+}
 </style>
 </head>
 <body>
@@ -5496,6 +5505,8 @@ const hvAttr=(labels,series,u)=>{const S2=series.map(s=>({n:s.n||(s.dash?'目標
     $('#dstepP').disabled=S.day<=+dy.min;$('#dstepN').disabled=S.day>=+dy.max;
     document.documentElement.style.setProperty('--toph',$('.top').offsetHeight+'px')}}
 {const _r=render;render=function(){_r();document.body.classList.toggle('d-fut',S.day>cur().today)}}
+{const db=$('.datebox'),lb=document.createElement('span');lb.className='dlab';const mob=()=>matchMedia('(max-width:900px)').matches,dl=$('#dateLbl'),pc=$('#phaseChip'),a1=document.createComment('d'),a2=document.createComment('p');dl.before(a1);pc.before(a2);db.appendChild(lb);
+  const place=()=>{if(mob()){if(dl.parentNode!==lb)lb.append(dl,pc)}else{if(dl.parentNode===lb){a1.after(dl);a2.after(pc)}}};place();matchMedia('(max-width:900px)').addEventListener('change',place)}
 evLoad();appLoad();if(S.page==='plan'||S.page==='check')S.page='home';S.day=cur().today;render();
 </script>
 </body>
