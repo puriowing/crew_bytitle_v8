@@ -1569,6 +1569,26 @@ table.wk-t td.bm-c{color:#7a5a6e}
 .hv-h{font-weight:700;margin-bottom:4px;font-size:12.5px}
 .hv-r{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:6px;align-items:center;padding:2px 0}.hv-r i{width:10px;height:3px;border-radius:2px;display:block}.hv-r i.bd{height:8px;opacity:.35}.hv-r span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hv-r b{font-family:'Nunito',sans-serif;text-align:right;white-space:nowrap}
 .fw-g.fc3 .lg{display:none}
+
+/* v8.25 スマホ：上部は2行（作品・日付／画面と期間）、下のメニューは6つ */
+.m-sub{display:none}
+@media(max-width:900px){
+  .top-in{padding:6px 12px 4px;gap:6px 8px}
+  .brand span{display:none}
+  .mode-m{gap:8px;align-items:center;padding:0 12px 7px}
+  .mode-m .mode-sw{width:auto;flex:1 1 auto;min-width:0}
+  .mode-m .mode-sw button{padding:5px 6px;font-size:12px;gap:4px}
+  .mode-m .mode-sw button svg{display:none}
+  .mode-m .per-top{width:auto;flex:none;padding:2px;gap:0}
+  .mode-m .per-top .per-l{display:none}
+  .mode-m .per-top .seg button{padding:4px 8px;font-size:11.5px}
+  #tabs .tab-chev,#tabs .tab-subs{display:none!important}
+  #tabs .tab.m-hide{display:none}
+  .m-sub{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding:2px 0;scrollbar-width:none}
+  .m-sub::-webkit-scrollbar{display:none}
+  .m-sub button{flex:none;border:1px solid var(--rule2);background:#fff;color:var(--sub);border-radius:999px;padding:6px 14px;font:700 12.5px 'Zen Maru Gothic',sans-serif;white-space:nowrap}
+  .m-sub button.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent2)}
+}
 </style>
 </head>
 <body>
@@ -5323,6 +5343,28 @@ const hvAttr=(labels,series,u)=>{const S2=series.map(s=>({n:s.n||(s.dash?'目標
   BY={'指名検索':'og_search','投下 → オーガニック（自走したか）':'og_sum','エンゲージメントの中身（話題 × 指名検索）':'og_sum','期待の声（公開前・SNS）':'k_voice','SNSライブウォール':'k_voice','トレンドの言葉・ハッシュタグ':'k_words','満足度・推奨・観客の重なり':'o_simsat'};
   Object.keys(ALIAS).forEach(k=>{const to=BY[k]||TO[ALIAS[k]];if(to&&ITEMS.some(x=>x.id===to))ALIAS[k]=to})}
 
+
+/* v8.25 スマホの下メニューを6つにまとめる（同じまとまりのページは、ページ上部の切り替えで移る） */
+{const MG6=[['home'],['pos'],['acts','team','deliver'],['organic','interest','repute'],['audience'],['outlook']],MG6N={acts:'施策',organic:'反響'},MLK='crew_v8_mlast';
+  let last={};try{last=JSON.parse(localStorage.getItem(MLK)||'{}')}catch(e){}
+  const mob=()=>matchMedia('(max-width:900px)').matches;
+  const PT=$('#perTop');const _r=render;render=function(){_r();
+    const pt=PT,mm=$('#modeSwM');
+    if(pt){if(mob()){if(pt.parentNode!==mm)mm.appendChild(pt)}else{const ref=$('.datebox');if(ref&&pt.previousSibling!==ref)ref.parentNode.insertBefore(pt,ref.nextSibling)}}
+    if(pt){const b=pt.querySelector('[data-xper="d7"]');if(b)b.textContent=mob()?'7日間':'過去7日間'}
+    const tabs=$('#tabs');if(!tabs)return;
+    tabs.querySelectorAll('.tab').forEach(t=>t.classList.remove('m-hide'));
+    const old=$('#page .m-sub');if(old)old.remove();
+    if(!mob()||S.page==='plan'||S.page==='check')return;
+    MG6.forEach(g=>{const tb=g.map(k=>tabs.querySelector(`.tab[data-page="${k}"]`)).filter(Boolean);if(!tb.length)return;
+      const lead=tb[0],inG=g.includes(S.page);
+      if(inG&&g.length>1){last[g[0]]=S.page;try{localStorage.setItem(MLK,JSON.stringify(last))}catch(e){}}
+      tb.slice(1).forEach(t=>t.classList.add('m-hide'));
+      if(g.length>1){const to=last[g[0]]&&tb.some(t=>t.dataset.page===last[g[0]])?last[g[0]]:lead.dataset.page;lead.dataset.page=to;
+        const ts=lead.querySelector('.ts');if(ts&&MG6N[g[0]])ts.textContent=MG6N[g[0]];
+        lead.classList.toggle('on',inG);
+        if(inG&&tb.length>1){const pg=$('#page');if(pg)pg.insertAdjacentHTML('afterbegin',`<div class="m-sub">${tb.map((t,i)=>{const k=i?t.dataset.page:g[0];return `<button class="${k===S.page?'on':''}" data-page="${k}">${esc(t.querySelector('.tl').textContent)}</button>`}).join('')}</div>`)}}})};
+  matchMedia('(max-width:900px)').addEventListener('change',()=>render())}
 evLoad();appLoad();S.day=cur().today;render();
 </script>
 </body>
