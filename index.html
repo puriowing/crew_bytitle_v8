@@ -1722,7 +1722,8 @@ table.wk-t td.bm-c{color:#7a5a6e}
 .vq figure.p{border-color:var(--goodln)}.vq figure.n{border-color:var(--badln)}
 .rt-col.g-pos{border-top-color:#2d5f96}.rt-col.g-neg{border-top-color:#bf5340}
 table.sl-t td.sl-best{background:#eef3f9}
-.sg-chip.m{color:#3f5a7a;border-color:#c6d2e0}.sg-chip.f{color:#9a4f6a;border-color:#efc9d7}
+.sg-chip.m{color:#3f5a7a;border-color:#c6d2e0}.sg-chip.f{color:#9a4f6a;border-color:#efc9d7}.sg-chip.f.lead{color:#4a2030}
+:root{--sx-m-tx:#4f6d92;--sx-f-tx:#b0607e}.py-sx .m{color:var(--sx-m-tx)}.py-sx .f{color:var(--sx-f-tx)}.pmap .ax.m{fill:var(--sx-m-tx)}.pmap .ax.f{fill:var(--sx-f-tx)}
 </style>
 </head>
 <body>
@@ -5319,7 +5320,7 @@ I('repute','rp_seg','刺さった客層・ネガティブ寄りの客層',12,[],
   const col=v=>{const t=(v-mnP)/(mxP-mnP||1);return `background:rgba(${Math.round(194-t*163)},${Math.round(96+t*26)},${Math.round(63+t*14)},${.18+Math.abs(t-.5)*.7})`};
   const cell=(age,s)=>{const x=L.find(y=>y.age===age&&y.s===s);return `<td class="r num rs-c" style="${col(x.pos)}">${Math.round(x.pos)}<small>%</small><em>${x.share<2.5?'少数':fN(x.n)+'件'}</em></td>`};
   const card=(x,g)=>`<div class="rs-k g-${g}"><span class="sg-chip ${x.s?'f':'m'} lead">${x.age}${x.s?'女性':'男性'}</span><b class="num">${g==='pos'?'ポジティブ '+Math.round(x.pos):'ネガティブ '+Math.round(x.neg)}%</b><span class="kb-l">感想 ${fN(x.n)}件・観た人の${f1(x.share)}%</span><span class="rs-w">よく出る話題：${segTopic(x,g).map(t=>`<i>${t}</i>`).join('')}</span></div>`;
-  return {d:'感想を書いた人の性別・年代ごとのポジティブの割合（色が緑ほどポジティブ、赤ほど低い）',h:`<div class="two"><div>${xtw(`<tr><th>年代</th><th class="r" style="color:var(--sx-m)">男性</th><th class="r" style="color:var(--sx-f)">女性</th></tr>${AGE_S.map(a=>`<tr><td>${a}</td>${cell(a,0)}${cell(a,1)}</tr>`).join('')}`,'rs-t x-nw')}<div class="note">性別・年代は、投稿者のプロフィール推定とレビューサイトの属性から（見本）。件数が少ない層は「少数」。</div></div>
+  return {d:'感想を書いた人の性別・年代ごとのポジティブの割合（色が緑ほどポジティブ、赤ほど低い）',h:`<div class="two"><div>${xtw(`<tr><th>年代</th><th class="r" style="color:var(--sx-m-tx)">男性</th><th class="r" style="color:var(--sx-f-tx)">女性</th></tr>${AGE_S.map(a=>`<tr><td>${a}</td>${cell(a,0)}${cell(a,1)}</tr>`).join('')}`,'rs-t x-nw')}<div class="note">性別・年代は、投稿者のプロフィール推定とレビューサイトの属性から（見本）。件数が少ない層は「少数」。</div></div>
     <div><div class="sub-h" style="color:var(--goodtx)">特に刺さった客層</div>${pos.map(x=>card(x,'pos')).join('')}<div class="sub-h" style="color:var(--badtx)">ネガティブ寄りの客層</div>${neg.map(x=>card(x,'neg')).join('')}
       <div class="ai-n info" style="margin-top:8px"><b><span class="ai-ic sm">AI</span> 宣伝への示唆</b><span>${pos[0].age}${pos[0].s?'女性':'男性'}に強く刺さっています。この層の言葉（${segTopic(pos[0],'pos')[0]}）を使った口コミ訴求の素材を、同じ層が多い媒体に出す候補です。${neg[0].age}${neg[0].s?'女性':'男性'}は「${segTopic(neg[0],'neg')[0]}」の不満が目立つため、この層への広告は抑えるか、期待のずれを正す訴求に切り替える候補です。</span></div></div></div>`}},{when:'post'});
 /* 媒体別・レビューサイト別：特徴を足す */
@@ -5349,7 +5350,7 @@ const rvfBar=()=>`<div class="x-ctl rvf-bar"><span class="kb-l">対象</span>${s
   const col=v=>{const t=(v-mnP)/(mxP-mnP||1);return `background:rgba(${Math.round(194-t*163)},${Math.round(96+t*26)},${Math.round(63+t*14)},${.18+Math.abs(t-.5)*.7})`};
   const cell=(age,s)=>{const x=L.find(y=>y.age===age&&y.s===s),tp=pos.includes(x)?'<b class="rs-flag p">刺さった</b>':neg.includes(x)?'<b class="rs-flag n">ネガ寄り</b>':'';return `<td class="r num rs-c" style="${col(x.pos)}">${Math.round(x.pos)}<small>%</small><em>${x.share<2.5?'少数':fN(x.n)+'件'}</em>${tp}</td>`};
   const card=(x,g)=>`<div class="rs-k g-${g}"><span class="sg-chip ${x.s?'f':'m'} lead">${x.age}${x.s?'女性':'男性'}</span><b class="num">${g==='pos'?'ポジティブ '+Math.round(x.pos):'ネガティブ '+Math.round(x.neg)}%</b><span class="kb-l">感想 ${fN(x.n)}件・観た人の${f1(x.share)}%</span><span class="rs-w">よく出る話題：${segTopic(x,g).map(t=>`<i>${t}</i>`).join('')}</span></div>`;
-  return {d:'ポジティブの割合（緑ほど高い・赤ほど低い）｜全媒体の感想',h:`${xtw(`<tr><th>性別</th>${AGE_S.map(a=>`<th class="r">${a}</th>`).join('')}</tr>${[0,1].map(s=>`<tr><td class="nw"><b style="color:${s?'var(--sx-f)':'var(--sx-m)'}">${s?'女性':'男性'}</b></td>${AGE_S.map(a=>cell(a,s)).join('')}</tr>`).join('')}`,'rs-t rs-h x-nw')}
+  return {d:'ポジティブの割合（緑ほど高い・赤ほど低い）｜全媒体の感想',h:`${xtw(`<tr><th>性別</th>${AGE_S.map(a=>`<th class="r">${a}</th>`).join('')}</tr>${[0,1].map(s=>`<tr><td class="nw"><b style="color:${s?'var(--sx-f-tx)':'var(--sx-m-tx)'}">${s?'女性':'男性'}</b></td>${AGE_S.map(a=>cell(a,s)).join('')}</tr>`).join('')}`,'rs-t rs-h x-nw')}
     <div class="note" style="margin-bottom:12px">性別・年代は、投稿者のプロフィール推定とレビューサイトの属性から（見本）。件数が少ない層は「少数」。</div>
     <div class="two"><div><div class="sub-h" style="color:var(--goodtx)">特に刺さった客層</div>${pos.map(x=>card(x,'pos')).join('')}</div><div><div class="sub-h" style="color:var(--badtx)">ネガティブ寄りの客層</div>${neg.map(x=>card(x,'neg')).join('')}</div></div>
     <div class="ai-n info" style="margin-top:8px"><b><span class="ai-ic sm">AI</span> 宣伝への示唆</b><span>${pos[0].age}${pos[0].s?'女性':'男性'}に強く刺さっています。この層の言葉（${segTopic(pos[0],'pos')[0]}）を使った口コミ訴求の素材を、同じ層が多い媒体に出す候補です。${neg[0].age}${neg[0].s?'女性':'男性'}は「${segTopic(neg[0],'neg')[0]}」の不満が目立つため、この層への広告は抑えるか、期待のずれを正す訴求に切り替える候補です。</span></div>`}}}
