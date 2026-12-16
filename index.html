@@ -2132,10 +2132,10 @@ I('home','h_alert','評価の急変アラート',12,[4],(T,d)=>{const s=at(T,'sc
   return {d:'観た人の評価が悪い方向に動いていないか',h:`<div class="kpis">${kpi('スコアの平均',f2(s),'点',d>=7?`前週より ${s-b>=0?'+':''}${f2(s-b)}`:'公開1週目')}${kpi('低い点（2.4以下）の割合',f1(low),'%','類似作の中央値 4.1%')}${kpi('不満の言葉を含むレビュー',f1(neg*0.7),'%','類似作の中央値 8.5%')}
   <div class="kpi" style="display:grid;place-items:center"><span class="tone ${bad?'bad':'good'}">${bad?'下がり始めています':'急な悪化はありません'}</span></div></div>`}},{when:'post'});
 I('home','h_tl','直近2週間の施策とエンゲージメント',12,[],(T,d)=>({d:'施策を行った日と、その前後の数字の動き',h:timeline(T,d-13,d+3,tlLayers(d).on.filter(k=>!(M[k].post&&d<0)),'home')}),{any:[3,6],deep:true});
-function funnel(T,d){const a=at(T,'aware',d),i=at(T,'intent',d),r=R(T,9);const cert=28+T.q*18+r()*4,th=58+T.q*20+r()*4;
-  return [['知っている',a,a,52],['観たい',i,i/a*100,38],['必ず観る',i*cert/100,cert,36],['劇場で観る',i*cert/100*th/100,th,70]]}
+function funnel(T,d){const a=at(T,'aware',d),i=at(T,'intent',d),r=R(T,9);const cert=28+T.q*18+r()*4;
+  return [['知っている',a,a,52],['観たい',i,i/a*100,38],['必ず観る',i*cert/100,cert,36]]}
 I('home','h_funnel','知ってから観るまで、どこで人が減っているか',12,[1],(T,d)=>{const f=funnel(T,d);let wi=1,wd=1e9;f.forEach((x,i)=>{if(i&&x[2]-x[3]<wd){wd=x[2]-x[3];wi=i}});
-  return {d:'知っている → 観たい → 必ず観る → 劇場で観る　の順に、次へ進む人の割合を見ます',h:`<div class="kpis">${f.map((x,i)=>kpi(x[0],f1(x[1]),'%',i?`「${f[i-1][0]}」人のうち ${f1(x[2])}%（平均 ${x[3]}%）${i===wi&&wd<0?' <b style="color:var(--badtx)">平均をいちばん下回っています</b>':''}`:'調査に答えた人全体のうち')).join('')}</div>`}});
+  return {d:'知っている → 観たい → 必ず観る　の順に、次へ進む人の割合を見ます',h:`<div class="kpis">${f.map((x,i)=>kpi(x[0],f1(x[1]),'%',i?`「${f[i-1][0]}」人のうち ${f1(x[2])}%（平均 ${x[3]}%）${i===wi&&wd<0?' <b style="color:var(--badtx)">平均をいちばん下回っています</b>':''}`:'調査に答えた人全体のうち')).join('')}</div>`}});
 
 /* ---------- 施策とエンゲージメント ---------- */
 /* 施策の日誌：時間は上から下へ。波は「エンゲージメントの大きさ」1本（または個別の指標1つ）。過去作・類似作を点線で重ねる */
@@ -2479,7 +2479,7 @@ I('interest','i_rwords','特徴的な言葉と観客の言葉',12,[4],(T,d)=>({d
   <div class="sub-h">観客の言葉</div><div class="voice">${[['p','結末を知っていても涙が止まらない'],['p','観終わってすぐ母に電話した'],['n','演出が好みと合わなかった']].map(x=>`<div class="${x[0]}">${x[1]}</div>`).join('')}</div><div class="note">引用は40字以内。投稿者は表示しません。</div>`}),{when:'post'});
 I('interest','i_aware','認知率と観たい率',6,[1],(T,d)=>{const b=Math.max(d,0);return {d:'週ごとの調査から',h:chart(T,[{n:'認知率',vals:slice(T,'aware',D0,b,d),c:M.aware.c},{n:'観たい率',vals:slice(T,'intent',D0,b,d),c:M.intent.c}],{a:D0,b,u:'%',h:170,max:100,marks:evMarks(T)})}},{hit:'aware'});
 I('interest','i_pillars','なぜ観たいか',6,[1],(T,d)=>{const r=R(T,30);return {d:'観たいと答えた人の理由（複数回答）',h:bars([['物語・テーマにひかれた',46],['出演者が好き',41],['予告を見て',38],['原作・シリーズが好き',27],['話題になっている',22],['主題歌・音楽',14]].map(x=>({l:x[0],v:x[1]*(0.8+r()*0.4)})).sort((a,b)=>b.v-a.v),{fmt:f1,u:'%',c:COL.self})}});
-/* 週ごとの調査で足した2項目（KARTE設問設計書 v3.1：A7 観たくない理由・迷っている理由／A8 口コミの受け取り） */
+/* 週ごとの調査で足す項目（KARTE設問設計書 v3.6：A7 観たいと思わない・迷っている理由）。i_wom（口コミの受け取り）は設問を外したので隠してある */
 I('interest','i_notwant','観たくない理由',6,[1],(T,d)=>{const r=R(T,331),rows=[['内容に興味がない',34,0],['好きなジャンルではない',27,0],['内容をよく知らない',22,1],['配信で観れば十分',19,2],['出演者に興味がない',15,0],['ほかに観たい作品がある',13,0],['時間がない',12,0],['料金が高い',9,0],['一緒に行く人がいない',5,0]].map(x=>({l:x[0],v:x[1]*(0.75+r()*0.5),cmp:x[1],k:x[2]})).sort((a,b)=>b.v-a.v),kn=rows.find(x=>x.k===1),st=rows.find(x=>x.k===2),un=[['内容をよく知らない',37,1],['配信で観れば十分',24,2],['時間がない',21,0],['ほかに観たい作品がある',18,0],['内容に興味がない',13,0],['一緒に行く人がいない',11,0],['料金が高い',10,0],['好きなジャンルではない',9,0],['出演者に興味がない',6,0]].map(x=>({l:x[0],v:x[1]*(0.75+r()*0.5),cmp:x[1]})).sort((a,b)=>b.v-a.v),uk=un.find(x=>x.l==='内容をよく知らない');
   return {d:'作品を知っていて「観ない」「どちらともいえない」と答えた人の理由（複数回答）',h:`<div class="two"><div><div class="sub-h">「観ない」と答えた人</div>${bars(rows,{fmt:f1,u:'%',c:'#8a929a',cmp:'類似作の中央値'})}</div><div><div class="sub-h">「どちらともいえない」と答えた人（迷っている理由）</div>${bars(un,{fmt:f1,u:'%',c:COL.self,cmp:'類似作の中央値'})}</div></div><div class="note">迷っている人の「内容をよく知らない」は ${f1(uk.v)}%（類似作 ${f1(uk.cmp)}%）。ここは、情報を届ければ観たいに変わる余地がある層です。</div><div class="note">宣伝で動かせるのは「内容をよく知らない」（${f1(kn.v)}%｜類似作 ${f1(kn.cmp)}%）と「配信で観れば十分」（${f1(st.v)}%｜類似作 ${f1(st.cmp)}%）です。前者は中身の伝え方、後者は映画館で観る価値の伝え方を確かめます。</div>`}});
 I('interest','i_wom','口コミは届いているか',6,[1],(T,d)=>{const r=R(T,332),dd=clamp(d,0,27),reach=clamp(6+dd*1.1+T.q*10+r()*4,2,70),reachM=clamp(6+dd*1.1+5,2,70),good=clamp(52+T.q*26+r()*6,20,90),bad=clamp(16-T.q*10+r()*4,3,45),mix=Math.max(1,100-good-bad),it=at(T,'intent',d),up=4+good/12;
@@ -2572,7 +2572,7 @@ I('audience','u_overlap','ほかに何を観ているか',6,[4],(T,d)=>{const r=
 I('audience','u_next','この客層が次に観たい作品',6,[4],(T,d)=>{const r=R(T,46);if(has(2)&&d>=0)return {d:'観た人が「このあと映画館で観たい」と答えた公開予定作（任意の設問）。予告を付ける相手の候補',h:bars(['きみと渡る橋（12月公開）','冬のソナチネ（12月公開）','はるかな星の子（1月公開）','ミッドナイト・ランナーズ（1月公開）','ふたりの台所（2月公開）'].map(l=>({l,v:5+r()*24})).sort((a,b)=>b.v-a.v),{fmt:f1,u:'%',c:COL.self})+'<div class="note">任意の設問に答えた人のうち、その作品を選んだ人の割合（あてはまるものすべて）。</div>'};return {d:'公開予定作へのClip!。予告を付ける相手の候補',h:bars(['きみと渡る橋（12月公開）','冬のソナチネ（12月公開）','はるかな星の子（1月公開）','ミッドナイト・ランナーズ（1月公開）','ふたりの台所（2月公開）'].map(l=>({l,v:6+r()*22})).sort((a,b)=>b.v-a.v),{fmt:f1,u:'%',c:COL.self})}});
 I('audience','u_pre','公開前の観たい人',12,[1],(T,d)=>{const r=R(T,47),i=at(T,'intent',Math.min(d,-1));
   return {d:'週ごとの調査から',h:`<div class="three"><div><div class="sub-h">年代別の観たい率</div>${bars(AGES_K.map((a,k)=>({l:a,v:clamp(i*(0.5+r()),1,70),cmp:pMed('intent',Math.min(d,-1),20)*[.8,1.2,1.05,.95,.9,.75][k]})),{fmt:f1,u:'%',c:COL.self,cmp:'類似作の中央値'})}</div>
-  <div><div class="sub-h">どれくらい確実に観るか</div>${bars([{l:'必ず行く',v:28+T.q*18,c:COL.pos},{l:'たぶん行く',v:36,c:COL.posL},{l:'行くかもしれない',v:22-T.q*8,c:'#b9bec4'},{l:'まだわからない',v:14-T.q*10,c:'#b9bec4'}],{fmt:f1,u:'%'})}<div class="sub-h">劇場か配信か</div>${stack([{l:'映画館',v:55+T.q*18,c:'#1b3a5b'},{l:'どちらでも',v:22,c:'#8a929a'},{l:'配信を待つ',v:23-T.q*18,c:'#c9ccd0'}])}</div>
+  <div><div class="sub-h">どれくらい確実に観るか</div>${bars([{l:'必ず行く',v:28+T.q*18,c:COL.pos},{l:'たぶん行く',v:36,c:COL.posL},{l:'行くかもしれない・まだわからない',v:26-T.q*12,c:'#b9bec4'},{l:'映画館では観ない（配信やテレビを待つ）',v:10-T.q*6,c:'#c9ccd0'}],{fmt:f1,u:'%'})}<div class="note">「観たい」と答えた人の内訳です。いちばん下は、観たいけれど映画館では観ない人です。</div></div>
   <div><div class="sub-h">どこで知ったか</div>${bars(ROUTES2.filter(x=>!x.oth).map(x=>({l:x.n,v:x.b*(x.wom?.7:1)*(0.7+r()*0.6),cmp:x.b*(x.wom?.7:1)})).sort((a,b)=>b.v-a.v).slice(0,6),{fmt:f1,u:'%',c:COL.self,cmp:'類似作の中央値'})}</div></div>`}});
 I('audience','u_post','実際の観客',12,[2],(T,d)=>{const o=cq(T,d),cm=(k,i)=>cqMed(x=>x[k][i],d),ppl=sumA(o.ppl.map((v,k)=>v*[2,3,4.5][k]))/100,wo=WITH.map((l,i)=>({l,v:o.with[i],cmp:cm('with',i)}));
   return {d:'鑑賞後のアンケートから',h:`<div class="two"><div><div class="sub-h">誰と観たか</div>${bars(wo,{fmt:f1,u:'%',c:COL.self,cmp:'類似作の中央値'})}<div class="kpis" style="margin-top:10px">${kpi('子ども連れの家族',f1(o.with[1]),'%',`類似作の中央値 ${f1(cm('with',1))}%`)}${kpi('2人以上で来た人の人数',f1(ppl),'人','自分を含めた平均')}</div></div>
@@ -2766,16 +2766,15 @@ I('deliver','d_gloss','広告の指標の読み方',6,[6],()=>({d:'早見表',h:
 I('audience','u_pre2','観たい気持ちの中身',12,[1],(T,d)=>{const r=R(T,90),i=at(T,'intent',Math.min(d,-1)),a=at(T,'aware',Math.min(d,-1));
   return {d:'週ごとの調査から',h:`<div class="three"><div><div class="sub-h">観たい気持ちの分布</div>${bars([{l:'ぜひ観たい',v:i*.38,c:COL.pos},{l:'観たい',v:i*.62,c:COL.posL},{l:'どちらともいえない',v:(100-i)*.4,c:'#b9bec4'},{l:'観ない',v:(100-i)*.6,c:'#b9bec4'}],{fmt:f1,u:'%'})}<div class="note">作品を知っていて、まだ観ていない人の内訳（調査の選択肢どおり）。観たい率は「ぜひ観たい」と「観たい」の合計です。</div>
    <div class="sub-h">どこまで知っているか</div>${stack([{l:'内容まで',v:a*.34,c:'#1b3a5b'},{l:'名前だけ',v:a*.66,c:'#5b6f9c'},{l:'知らない',v:100-a,c:'#d9d4ca'}])}<div class="note">内容まで理解している人は、知っている人の34%。</div></div>
-   <div><div class="sub-h">いつ観る予定か</div>${bars([['公開初日〜最初の週末',14+T.q*8],['公開1週目のうち',12+T.q*4],['公開2〜4週目',33],['1か月より後',16],['時期は決めていない',25-T.q*12]].map((x,k)=>({l:x[0],v:x[1],cmp:[18,14,33,16,19][k]})),{fmt:f1,u:'%',c:COL.self,cmp:'類似作の中央値'})}
-   <div class="sub-h">性別の観たい率</div>${bars([{l:'女性',v:i*(0.9+r()*.35),cmp:pMed('intent',Math.min(d,-1),20)*1.07},{l:'男性',v:i*(0.75+r()*.35),cmp:pMed('intent',Math.min(d,-1),20)*.92}],{fmt:f1,u:'%',c:COL.self,cmp:'類似作の中央値'})}</div>
-   <div><div class="sub-h">誰と観る予定か</div>${bars([30,9,10,26,25].map((v,k)=>({l:WITH[k],v:v*(0.7+r()*.6),cmp:v})),{fmt:f1,u:'%',c:COL.self,cmp:'類似作の中央値'})}
+   <div><div class="sub-h">必ず行く人は、いつ観る予定か</div>${bars([['公開初日〜最初の週末',34+T.q*14],['公開から1か月以内',40],['時期は決めていない',26-T.q*14]].map((x,k)=>({l:x[0],v:x[1],cmp:[38,40,22][k]})),{fmt:f1,u:'%',c:COL.self,cmp:'類似作の中央値'})}<div class="note">「必ず行く」と答えた人の内訳です。最初の週末に寄るほど、初動型になります。</div></div>
+   <div><div class="sub-h">性別の観たい率</div>${bars([{l:'女性',v:i*(0.9+r()*.35),cmp:pMed('intent',Math.min(d,-1),20)*1.07},{l:'男性',v:i*(0.75+r()*.35),cmp:pMed('intent',Math.min(d,-1),20)*.92}],{fmt:f1,u:'%',c:COL.self,cmp:'類似作の中央値'})}
    <div class="sub-h">いちばん観たい層</div><div class="big num" style="font-size:20px">${['20代の女性','30代の女性','20代の男性'][Math.floor(r()*3)]}</div></div></div>`}},DP);
 I('audience','u_pre3','観たい形式と単価',6,[1],(T,d)=>{const r=R(T,91),up=120+r()*160;return {d:'週ごとの調査から',h:`${bars([['通常の上映',58],['IMAX・ドルビーなど',22],['4D',9],['こだわらない',11]].map(x=>({l:x[0],v:x[1]*(0.8+r()*.4),cmp:x[1]})),{fmt:f1,u:'%',c:COL.self,cmp:'類似作の中央値'})}
   <div class="kpis" style="margin-top:12px">${kpi('追加で払ってもよい額',fN(up),'円','特別な形式に対して')}${kpi('チケットの平均単価（見込み）',fN(1450+up*.22),'円')}${kpi('1上映あたりの席数',150,'席','公開規模からの想定')}</div>`}},DP);
 I('audience','u_creative','記憶に残った宣伝素材',6,[1],(T,d)=>{const r=R(T,92),i=at(T,'intent',Math.min(d,-1));
   return {d:'見た覚えがある人の割合と、その人たちの観たい率',h:`<div class="tw"><table><tr><th>素材</th><th class="r">見た覚えがある</th><th class="r">見た人の観たい率</th><th class="r">全体との差</th></tr>${['本予告','特報','ポスター','TVスポット','主題歌の映像'].map(n=>{const l=2+r()*9;return `<tr><td><span class="tthumb">${matArt(T,n)}</span>${n}</td><td class="r">${f1(12+r()*30)}%</td><td class="r">${f1(i+l)}%</td><td class="r" style="color:var(--goodtx)">+${f1(l)}pt</td></tr>`}).join('')}</table></div>`}},DP);
 I('audience','u_rival','一緒に検討されている作品',6,[1],(T,d)=>{const r=R(T,93);return {d:'この作品を観たい人が、同じ時期にほかに観たい作品',h:bars(comps(T).map(c=>({l:c.n,v:8+r()*28,c:c.c})).sort((a,b)=>b.v-a.v),{fmt:f1,u:'%'})+'<div class="note">割合が高い作品とは、同じ客を取り合います。</div>'}},DP);
-I('audience','u_items','調査で取得している項目',6,[1],()=>({d:'週ごとの調査',h:`<div class="words">${['認知','認知の深さ','知ったきっかけ','観たい気持ち','観たい理由','ほかに観たい作品','作品との関係','いちばんの理由','観る時期','観る確かさ','劇場か配信か','同行者','観たくない理由','口コミの受け取り'].map(w=>`<span>${w}</span>`).join('')}</div>`}),DP);
+I('audience','u_items','調査で取得している項目',6,[1],()=>({d:'週ごとの調査',h:`<div class="words">${['認知','認知の深さ','知ったきっかけ','観たい気持ち','観たい理由','ほかに観たい作品','観る時期と確かさ','観たいと思わない・迷っている理由','最初に観たい作品','年間の鑑賞本数（くわしく）','劇場か配信かの好み'].map(w=>`<span>${w}</span>`).join('')}</div>`}),DP);
 
 /* ---------- 観客：公開後（鑑賞後のアンケート） ---------- */
 I('audience','u_post2','どこで知り、なぜ観たか',12,[2],(T,d)=>{const r=R(T,94),o=cq(T,d),c=castRoutes(T,d),dd=Math.min(d,36),km=ROUTES2.map((_,i)=>med(PEERS.map(p=>castRoutes(p,dd).rows[i].know))),top=c.rows.map((x,i)=>i).filter(i=>!ROUTES2[i].oth).sort((a,b)=>c.rows[b].one-c.rows[a].one).slice(0,5),pre=cqPreDec(o),preM=cqMed(cqPreDec,d);
@@ -2822,7 +2821,7 @@ const AUD_SEC=[
   ['ux_A','誰が観たいと思っているか','観たい人の性別・年代と、ふだん映画をどのくらい観る人たちか','pre',['u_age','u_freq','u_pre']],
   ['ux_D','誰が観に来たか','実際に観た人の性別・年代、誰と観たか、観ると決めた理由','post',['u_age','u_freq','u_post']],
   ['ux_H','公開前の調査（ふり返り）','公開前に、観たいと答えていた人たちの記録','post',['u_pre','u_pre2','u_pre3','u_rival','u_creative','u_items']],
-  ['ux_B','どのくらい本気で、どう観るつもりか','観たい気持ちの強さ、観る時期、誰と、どの形式で。同じ時期に迷っている作品','pre',['u_pre2','u_pre3','u_rival']],
+  ['ux_B','どのくらい本気で、どう観るつもりか','観たい気持ちの強さと、観る時期。同じ時期に迷っている作品','pre',['u_pre2','u_pre3','u_rival']],
   ['ux_E','狙いどおりに届き、刺さったか','公開前の予測と実際の観客の差、層ごとの評価','post',['u_answer','u_target','u_seg']],
   ['ux_F','なぜ観て、誰が広げてくれるか','知ったきっかけ・決めた理由と、すすめてくれる人・もう一度来る人','post',['u_post2','u_heat','u_nps','u_wom','u_repeat','u_format']],
   ['ux_C','ほかに何を観ている人たちか','この客層の好みと、次に観たい作品。予告を付ける相手や、組む相手の候補','pre',['u_overlap','u_next']],
@@ -3187,8 +3186,8 @@ I('plan','p_chkey','キーワードで狙う層を足す',12,[2],(T,d)=>{const X
   return {d:'性別×年代とは別に、「家族連れ」「原作を読んだ人」などの言葉で狙う層を決める',h:`<div class="tg-leg"><span>大きい数字＝類似作を観た${X.who}に占める割合</span><span>押すと選べます（${KW_MAX}つまで）</span></div>
    ${KW_G.map((g,i)=>`<div class="sub-h">${g}${i?'（あてはまるものすべて。合計は100%になりません）':''}</div><div class="kw-g">${KD.L.filter(x=>x.g===i).map(tile).join('')}</div>`).join('')}
    <div class="tg-bar"><b>キーワード：${C.kw.length}つ</b><span>${C.kw.length?C.kw.map(k=>KD.by[k].n).join('・'):'選んでいません'}</span><button class="btn" data-kwreset style="display:${same?'none':''}">CREWの案に戻す</button><button class="btn" data-kwclear>すべて外す</button></div>
-   <div class="note">ここに並ぶのは、アンケートで数字を確かめられる層だけです。CREWの案は、「誰と観るか」「作品との関係」のそれぞれで、${X.who}に占める割合がいちばん大きい層です。選んだ内容は「宣伝コンセプト」のページに入り、「検証」のページで、公開前は観たいと言っている人、公開後は実際に観た人と並べて確かめられます。趣味や好み（ゲーム好きなど）は、設問がないため選べません。</div>
-   <div class="note int-only">社内向け：「作品との関係」は、鑑賞後アンケートの「この作品について、あてはまるもの」（あてはまるものすべて）と、公開前の調査の同じ設問で取ります。選択肢の並びと意味は両方の調査でそろえています。類似作の数字は、この設問を聞き始めたあとに公開された作品からたまります。</div>`}},{when:'pre'});
+   <div class="note">ここに並ぶのは、アンケートで数字を確かめられる層だけです。CREWの案は、「誰と観るか」「作品との関係」のそれぞれで、${X.who}に占める割合がいちばん大きい層です。選んだ内容は「宣伝コンセプト」のページに入り、「検証」のページで、公開前は観たい理由を目安に、公開後は実際に観た人と並べて確かめられます。趣味や好み（ゲーム好きなど）は、設問がないため選べません。</div>
+   <div class="note int-only">社内向け：「作品との関係」は、鑑賞後アンケートの「この作品について、あてはまるもの」（あてはまるものすべて）で取ります。公開前の調査には同じ設問がないため、公開前は「観たい理由」を目安にします。類似作の数字は、この設問を聞き始めたあとに公開された作品からたまります。</div>`}},{when:'pre'});
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-kw],[data-kwreset],[data-kwclear]');if(!t||t.disabled)return;const T=cur(),F=finOf(T),y=window.scrollY,X=pcData(T);
   if(t.dataset.kwreset!=null)delete F.c.kw;else if(t.dataset.kwclear!=null)F.c.kw=[];else{const k=t.dataset.kw,c=X.C.kw;if(c.includes(k))F.c.kw=c.filter(x=>x!==k);else if(c.length<KW_MAX)F.c.kw=c.concat(k);else return}
   delete F.done;finSave();render();window.scrollTo({top:y})});
@@ -3251,11 +3250,13 @@ I('audience','u_area','観客は、どの地域で観ているか',12,[2],(T,d)=
 /* 宣伝設計で選んだキーワードの答え合わせ（公開前＝観たい人、公開後＝実際に観た人） */
 const kwPick=T=>{const X=pcData(T);return X.C.kw.map(k=>X.KD.by[k])},kwNone='<div class="empty">宣伝設計の「1 誰に」で、キーワードを選ぶと出ます。<button class="fx-re" data-psec="p_chkey" style="display:inline;margin:0 0 0 8px">選びに行く</button></div>';
 const kwJ=df=>df>=1.5?['good','類似作より多い']:df<=-1.5?['warn','類似作より少ない']:['','類似作と同じくらい'];
-I('audience','u_kwpre','キーワードで狙った層は、観たいと言っているか',12,[1],(T,d)=>{const L=kwPick(T);if(!L.length)return {d:'',h:kwNone};const r=R(T,308),it=at(T,'intent',d),pg=clamp((d+84)/84,0,1);
-  const rw=L.map(x=>{const now=x.shT*(.72+r()*.3+pg*.22),df=now-x.shT,j=kwJ(df),ir=x.g?clamp(it*(1.5+r()*.9),1,95):null;return {x,now,df,j,ir}}),lo=rw.filter(y=>y.j[0]==='warn');
-  return {d:'公開前の調査で「観たい」と答えた人のうち、選んだキーワードにあてはまる人の割合',h:`<ul class="todo" style="grid-template-columns:1fr;margin-bottom:12px"><li class="${lo.length?'warn':'good'}"><b>${lo.length?`まだ集まっていない層：${lo.map(y=>y.x.n).join('・')}`:'選んだ層は、類似作の観客と同じか、それ以上に集まっています'}</b>${lo.length?'類似作では来ていた層です。この層に届く施策が足りているかを確かめます。':''}</li></ul>
-   <div class="tw"><table><tr><th>キーワード</th><th class="r">観たい人に占める割合</th><th class="r">類似作の観客</th><th class="r">差</th><th class="r">この層の観たい率</th><th>判定</th></tr>${rw.map(y=>`<tr><td><b>${y.x.n}</b></td><td class="r num">${f1(y.now)}%</td><td class="r num" style="color:var(--sub)">${f1(y.x.shT)}%</td><td class="r num" style="color:${y.df>=0?'var(--goodtx)':'var(--badtx)'}">${pt(y.df)}</td><td class="r num">${y.ir==null?'—':f1(y.ir)+'%'}</td><td>${y.j[0]?`<span class="tone ${y.j[0]}">${y.j[1]}</span>`:y.j[1]}</td></tr>`).join('')}</table></div>
-   <div class="note">「この層の観たい率」は、作品を知っている人のうち、そのキーワードにあてはまる人の観たい率です（知っている人全体は ${f1(it)}%）。「誰と観るか」は、観たい人に聞く設問のため出ません。類似作の観客は、宣伝設計で選んだメインターゲットでの割合です。</div>`}},{when:'pre'});
+/* 公開前は、週ごとの調査の「観たい理由」（あてはまるものすべて）を目安にする（KARTE設問設計書 v3.6。作品との関係・誰と観るかは公開前には聞かない） */
+const KWQ6={f1:['原作が好きだから',15],f2:['前作が好きだから',15],f7:['前作が好きだから',15],f3:['出演者が魅力的だから',14],f4:['監督のファンだから',6]};
+I('audience','u_kwpre','キーワードで狙った層は、観たいと言っているか',12,[1],(T,d)=>{const L=kwPick(T);if(!L.length)return {d:'',h:kwNone};const r=R(T,308),pg=clamp((d+84)/84,0,1);
+  const rw=L.map(x=>{const q=KWQ6[x.k];if(!q)return {x,q:null};const sim=q[1],now=sim*(.78+r()*.32+pg*.24),df=now-sim;return {x,q,sim,now,df,j:kwJ(df)}}),ok=rw.filter(y=>y.q),lo=ok.filter(y=>y.j[0]==='warn');
+  return {d:'公開前の調査で「観たい」と答えた人が挙げた、観たい理由から（目安）',h:`<ul class="todo" style="grid-template-columns:1fr;margin-bottom:12px"><li class="${!ok.length?'':lo.length?'warn':'good'}"><b>${!ok.length?'選んだ層は、公開前の調査では確かめられません':lo.length?`まだ集まっていない層：${lo.map(y=>y.x.n).join('・')}`:'選んだ層に近い理由は、類似作の同じ時点と同じか、それ以上に挙がっています'}</b>${!ok.length?'公開後のアンケートで、実際に観た人と並べて確かめます。':lo.length?'類似作の同じ時点より、この理由を挙げる人が少なめです。この層に届く施策が足りているかを確かめます。':''}</li></ul>
+   <div class="tw"><table><tr><th>キーワード</th><th>目安にする観たい理由</th><th class="r">観たい人のうち、挙げた割合</th><th class="r">類似作の同じ時点</th><th class="r">差</th><th>判定</th></tr>${rw.map(y=>y.q?`<tr><td><b>${y.x.n}</b></td><td>${y.q[0]}</td><td class="r num">${f1(y.now)}%</td><td class="r num" style="color:var(--sub)">${f1(y.sim)}%</td><td class="r num" style="color:${y.df>=0?'var(--goodtx)':'var(--badtx)'}">${pt(y.df)}</td><td>${y.j[0]?`<span class="tone ${y.j[0]}">${y.j[1]}</span>`:y.j[1]}</td></tr>`:`<tr><td><b>${y.x.n}</b></td><td style="color:var(--sub)">—</td><td class="r" style="color:var(--sub)">—</td><td class="r" style="color:var(--sub)">—</td><td class="r" style="color:var(--sub)">—</td><td style="color:var(--sub)">公開後に確かめます</td></tr>`).join('')}</table></div>
+   <div class="note">公開前は、週ごとの調査の「観たい理由」（あてはまるものすべて）を目安にしています。その層かどうかを直接聞いているわけではありません。「誰と観るか」の層と、主題歌のアーティストのファン・このジャンルの映画をよく観る人は、公開前の調査に対応する理由がないため、公開後のアンケートで確かめます。</div>`}},{when:'pre'});
 I('audience','u_kw','キーワードで狙った層は、観に来ているか',12,[2],(T,d)=>{const L=kwPick(T);if(!L.length)return {d:'',h:kwNone};const r=R(T,309);
   const rw=L.map(x=>{const now=x.shT*(.78+r()*.42),df=now-x.shT,j=kwJ(df);return {x,now,df,j,sat:clamp(x.sat+(r()-.5)*8,50,98),nps:x.nps+(r()-.5)*14}}),ok=rw.filter(y=>y.j[0]!=='warn').length;
   return {d:'鑑賞後のアンケートから。実際に観た人のうち、選んだキーワードにあてはまる人の割合',h:`<ul class="todo" style="grid-template-columns:1fr;margin-bottom:12px"><li class="${ok===rw.length?'good':'warn'}"><b>選んだ ${rw.length}つのうち、${ok}つが類似作と同じか、それ以上に来ています</b>${ok===rw.length?'':`類似作より少ないのは ${rw.filter(y=>y.j[0]==='warn').map(y=>y.x.n).join('・')} です。`}</li></ul>
@@ -3264,11 +3265,13 @@ I('audience','u_kw','キーワードで狙った層は、観に来ているか',
 (function(){const mv=(id,bf,after)=>{const it=ITEMS.splice(ITEMS.findIndex(x=>x.id===id),1)[0];ITEMS.splice(ITEMS.findIndex(x=>x.id===bf)+(after?1:0),0,it)};mv('u_kw','u_area');mv('u_kwpre','p_gap',1)})();
 /* 宣伝設計で選んだ「売り」の答え合わせ（公開前＝観たい理由、公開後＝観ると決めた理由・良かったところ） */
 const sellRe='<button class="fx-re" data-psec="p_chsell" style="display:inline;margin:0 0 0 8px">売りを選び直す</button>';
-I('audience','u_sellpre','売りは、観たい理由になっているか',12,[1],(T,d)=>{const X=pcData(T),m=X.C.msg,r=R(T,310),pg=clamp((d+84)/84,0,1),o=cq(T,0),sim=X.W.why;
-  const now=nrm(WHY.slice(0,WHY_AX).map((_,i)=>o.why[i]*(.7+r()*.6)*(i===m?.8+pg*.4:1))).map(v=>v*.95),df=now[m]-sim[m],j=kwJ(df),rk=now.slice().sort((a,b)=>b-a).indexOf(now[m])+1,top=iMax(now);
-  return {d:'公開前の調査で「観たい」と答えた人に聞いた、いちばんの理由',h:`<ul class="todo" style="grid-template-columns:1fr;margin-bottom:12px"><li class="${j[0]||'good'}"><b>宣伝設計の売り「${WHY[m]}」：観たい人の ${f1(now[m])}% が理由に挙げています（${WHY_AX}の理由のうち ${rk}番目｜類似作の観客より ${pt(df)}）</b>${j[0]==='warn'?`類似作では、この理由で観ると決めた人がもっといました。売りが伝わっているかを、素材と出し方で確かめます。いま、いちばん多い理由は「${WHY[top]}」です。`:j[0]==='good'?'売りが、観たい理由として届いています。':'類似作の観客と同じくらいです。'}</li></ul>
-   ${bars(WHY.slice(0,WHY_AX).map((l,i)=>({l,v:now[i],cmp:sim[i],c:i===m?COL.self:'#c9cdd2'})).sort((a,b)=>b.v-a.v),{fmt:f1,u:'%',cmp:'類似作の観客（観ると決めた、いちばんの理由）'})}
-   <div class="note">色つき＝宣伝設計の「3 どこで・何を」で選んだ売り。${sellRe}　この作品は「観たい」と答えた人、類似作は実際に観た人に聞いているため、聞いている相手がちがいます。差は目安として読みます。</div>`}},{when:'pre'});
+/* 公開前の「観たい理由」は、週ごとの調査の選択肢（あてはまるものすべて）。[表示名, 対応する売り（WHYの番号。なければ null）, 類似作の同じ時点の目安] */
+const SELLQ6=[['内容が面白そうだから',0,45],['出演者が魅力的だから',1,15],['監督のファンだから',2,6],['原作が好きだから',3,15],['前作が好きだから（シリーズの場合）',4,14],['テレビで話題になっているから',null,12],['SNSやインターネット上で話題になっているから',8,13],['身の周りで話題になっているから',9,9]];
+I('audience','u_sellpre','売りは、観たい理由になっているか',12,[1],(T,d)=>{const X=pcData(T),m=X.C.msg,r=R(T,310),pg=clamp((d+84)/84,0,1),mi=SELLQ6.findIndex(x=>x[1]===m);
+  const rows=SELLQ6.map((x,i)=>({l:x[0],v:x[2]*(.75+r()*.5)*(i===mi?.8+pg*.4:1),cmp:x[2],c:i===mi?COL.self:'#c9cdd2',me:i===mi})),me=rows[mi],df=me?me.v-me.cmp:0,j=kwJ(df),sorted=rows.slice().sort((a,b)=>b.v-a.v),rk=me?sorted.indexOf(me)+1:0,top=sorted[0];
+  return {d:'公開前の調査で「観たい」と答えた人が挙げた、観たい理由（あてはまるものすべて）',h:`<ul class="todo" style="grid-template-columns:1fr;margin-bottom:12px">${me?`<li class="${j[0]||'good'}"><b>宣伝設計の売り「${WHY[m]}」：観たい人の ${f1(me.v)}% が「${me.l}」を理由に挙げています（${SELLQ6.length}つの理由のうち ${rk}番目｜類似作の同じ時点より ${pt(df)}）</b>${j[0]==='warn'?`類似作の同じ時点では、この理由を挙げる人がもっといました。売りが伝わっているかを、素材と出し方で確かめます。いま、いちばん多い理由は「${top.l}」です。`:j[0]==='good'?'売りが、観たい理由として届いています。':'類似作の同じ時点と同じくらいです。'}</li>`:`<li class=""><b>宣伝設計の売り「${WHY[m]}」：公開前の調査には、対応する観たい理由がありません</b>公開後のアンケートで、観ると決めた理由と並べて確かめます。いま、いちばん多い理由は「${top.l}」です。</li>`}</ul>
+   ${bars(sorted,{fmt:f1,u:'%',cmp:'類似作の同じ時点の中央値'})}
+   <div class="note">${me?'色つき＝宣伝設計の「3 どこで・何を」で選んだ売りに近い理由。':''}${sellRe}　週ごとの調査の「観たい理由」は、あてはまるものをすべて選ぶ形です。公開後のアンケートは「いちばんの理由」を1つ聞くので、割合の大きさは公開の前後で比べられません。</div>`}},{when:'pre'});
 I('audience','u_sell','売りは、観ると決めた理由になったか',12,[2],(T,d)=>{const X=pcData(T),m=X.C.msg,o=cq(T,d),sim=i=>cqMed(x=>x.why[i],d),df=o.why[m]-sim(m),j=kwJ(df),ax=o.why.slice(0,WHY_AX),rk=ax.slice().sort((a,b)=>b-a).indexOf(ax[m])+1,top=iMax(ax),gk=GOOD_M.indexOf(m),hasG=gk>=0&&!(gk===4&&T.orig===false);
   return {d:'鑑賞後のアンケートから。観ようと決めた、いちばんの理由',h:`<ul class="todo" style="grid-template-columns:1fr;margin-bottom:12px"><li class="${j[0]||'good'}"><b>宣伝設計の売り「${WHY[m]}」：観客の ${f1(o.why[m])}% が、これを理由に観ると決めています（${WHY_AX}の理由のうち ${rk}番目｜類似作の中央値より ${pt(df)}）</b>${j[0]==='warn'?`類似作ほど、この理由では選ばれていません。実際にいちばん多かった理由は「${WHY[top]}」です。`:j[0]==='good'?'売りが、観ると決めた理由として効いています。':'類似作と同じくらいです。'}</li></ul>
    <div class="two"><div><div class="sub-h">観ようと決めた、いちばんの理由</div>${bars(WHY.slice(0,WHY_AX).map((l,i)=>({l,v:o.why[i],cmp:sim(i),c:i===m?COL.self:'#c9cdd2'})).sort((a,b)=>b.v-a.v),{fmt:f1,u:'%',cmp:'類似作の中央値'})}</div>
@@ -4314,8 +4317,8 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&!/^(localho
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})})}
 if(matchMedia('(max-width:900px)').matches)S.castOpen=false;
 if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&location.protocol!=='file:'&&!qs.get('view'))S.client=true;
-/* 2026-11-23：アンケートでは取らないと決めた項目を隠す（KARTE設問設計書 v3.1 §9）。戻すときはこの1行を消す */
-['u_creative','cr_recall','d_exposed','u_pre3'].forEach(id=>{const it=ITEMS.find(x=>x.id===id);if(it)it.hide=()=>true});
+/* アンケートでは取らないと決めた項目を隠す（KARTE設問設計書 §9。2026-11-23 の4項目と、2026-12-16 v3.6 の i_wom）。戻すときは、ここから外す */
+['u_creative','cr_recall','d_exposed','u_pre3','i_wom'].forEach(id=>{const it=ITEMS.find(x=>x.id===id);if(it)it.hide=()=>true});
 /* ================= v8 拡張：担当別・作品比較・オーガニック・解禁カルテ・AI =================
    宣伝P（全体）から各担当（7区分）まで、同じ数字を共通の言葉で見るための追加。
    数字はすべて見本（作品ごとに乱数で作る）。本番は各データソースに置き換える。 */
@@ -5305,7 +5308,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-ktp],[da
     <div class="rp-img"><span class="rp-rib">公開後のイメージ｜前作『${P.name}』の公開${D+1}日目の数字で表示</span>
       <div class="rp-sec"><div class="rp-h"><b>各SNSの声（公開後）</b><span>${a.d}</span></div>${a.h}</div>
       <div class="rp-sec"><div class="rp-h"><b>レビュー</b><span>${b.d}</span></div>${b.h}</div>
-      <div class="rp-sec"><div class="rp-h"><b>そのほか公開後に加わるもの（調査・くわしく見る）</b></div><div class="rp-more">${(has(2)?[S.client?'満足度とすすめたい度':'満足度とすすめたい度（CAST）']:[]).concat(['誰がすすめてくれるか','評価の急変アラート','Mark!（観た記録）の伸び方','点を上げる話題・下げる話題','口コミは届いているか','リピート']).map(x=>`<span>${x}</span>`).join('')}</div></div></div>`}}}}
+      <div class="rp-sec"><div class="rp-h"><b>そのほか公開後に加わるもの（調査・くわしく見る）</b></div><div class="rp-more">${(has(2)?[S.client?'満足度とすすめたい度':'満足度とすすめたい度（CAST）']:[]).concat(['誰がすすめてくれるか','評価の急変アラート','Mark!（観た記録）の伸び方','点を上げる話題・下げる話題','リピート']).map(x=>`<span>${x}</span>`).join('')}</div></div></div>`}}}}
 
 /* ================= v8.16 評判：全媒体のまとめ（ポジティブ／ネガティブ／その他）→ 客層の傾向 → 媒体別・レビューサイト別 ================= */
 const RT_DEF={
