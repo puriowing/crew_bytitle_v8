@@ -1784,8 +1784,18 @@ table.sl-t td.sl-best{background:#eef3f9}
 .hero .hero-meta>span:nth-child(odd){white-space:nowrap}
 .hero .hero-meta b{margin:0 3px 0 0}
 @media(max-width:900px){.hero .hero-meta{gap:1px 8px}}
-.top .datebox #dateLbl{flex-basis:98px;gap:3px}
-.top .datebox #dateLbl .fut::after{font-size:10px;padding:1px 4px}
+@media(min-width:901px){.top .datebox #dateLbl{flex-basis:98px;gap:3px}.top .datebox #dateLbl .fut::after{font-size:10px;padding:1px 4px}}
+@media(max-width:900px){.ai-fab{right:12px;bottom:calc(var(--tabh,64px) + 12px);padding:8px 14px 8px 10px}#a2hs{bottom:calc(var(--tabh,64px) + 8px)}}
+/* v8.33 同じ種類の解禁とくらべる：作品・実施の列に幅を確保（スマホは作品名を左に残す） */
+table.lvc th:nth-child(1),table.lvc td:nth-child(1){min-width:13em}
+table.lvc th:nth-child(2),table.lvc td:nth-child(2){min-width:10em}
+table.lvc th:nth-child(n+3){white-space:normal;word-break:keep-all;line-height:1.3}
+table.lvc td:nth-child(n+3){white-space:nowrap}
+@media(max-width:900px){
+ table.lvc th:nth-child(1),table.lvc td:nth-child(1){min-width:9.5em;position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--rule)}
+ table.lvc tr.cur td:nth-child(1){background:#fbf3e6}
+ table.lvc th:nth-child(2),table.lvc td:nth-child(2){min-width:8.5em}
+}
 </style>
 </head>
 <body>
@@ -4664,8 +4674,8 @@ I('launch','l_voice','声のまとめ',5,[],(T,d)=>{const e=lvCur(T,d);if(!e)ret
   return {d:'話題の投稿から',h:`<div class="ai-n info" style="margin:0 0 12px"><b><span class="ai-ic sm">AI</span> 要約</b><span>${AI_SUM[sumIx(e)]}</span></div>${stack([{l:'好意的',v:s,c:COL.pos},{l:'中立',v:u,c:'#c9c3b6'},{l:'否定的',v:n,c:COL.neg}])}<div class="sub-h">よく出た言葉</div><div class="kw">${XKW[sumIx(e)].map((w,i)=>`<span style="font-size:${17-i*1.6}px">${w}</span>`).join('')}</div><div class="note">見本の文章です。本番では投稿の本文から生成AIが要約し、元の投稿へのリンクを付けます。</div>`}});
 I('launch','l_cmp','同じ種類の解禁とくらべる',12,[],(T,d)=>{const e=lvCur(T,d);if(!e)return {d:'',h:''};const W=S.lw,X=[[`この作品『${T.name}』`,T,e]].concat(PAST.map((p,i)=>[`前作${i?'②':'①'}『${p.name}』`,p,evMatch(p,e)])).concat(slate(T).slice(0,2).map(c=>[`同時期『${c.name}』`,c,evMatch(c,e)]));
   const pm=PEERS.map(p=>lvM(p,evMatch(p,e),W)).filter(Boolean),mm=k=>med(pm.map(x=>x[k]));
-  const K=[['bz','SNS話題'],['oimp','公式の表示'],['oeng','公式のエンゲージメント'],['ses','公式サイト'],['sea','検索'],['art','記事']];
-  return {d:`種類：${isTpl(e)?e.ty:CH[e.ch].n+'（登録した施策のため、ほかの作品は同じ種類で時期が近い施策）'}｜記録期間：${LW.find(x=>x[0]===W)[1]}`,h:xtw(`<tr><th>作品</th><th>実施</th>${K.map(k=>`<th class="r">${k[1]}</th>`).join('')}</tr>${X.map(([n,Y,ee],i)=>{const m=lvM(Y,ee,W);return `<tr class="${i?'':'cur'}"><td>${i?n:`<b>${n}</b>`}</td><td>${ee?relLbl(ee.d)+(i&&!isTpl(e)?`<small>近い施策「${ee.label}」</small>`:''):'なし'}</td>${K.map(k=>`<td class="r num">${m?fN(m[k[0]]):'—'}</td>`).join('')}</tr>`}).join('')}<tr><td>類似作の中央値（${pm.length}本）</td><td></td>${K.map(k=>`<td class="r num">${fN(mm(k[0]))}</td>`).join('')}</tr>`,'sqt')+`<div class="note">同じ種類の解禁を、解禁日を0日目にそろえて同じ期間でくらべます。イベント用ダッシュボードの「比較」表と同じ考え方です。</div>`}});
+  const K=[['bz','SNS話題'],['oimp','公式の<wbr>表示'],['oeng','公式の<wbr>エンゲージメント'],['ses','公式<wbr>サイト'],['sea','検索'],['art','記事']];
+  return {d:`種類：${isTpl(e)?e.ty:CH[e.ch].n+'（登録した施策のため、ほかの作品は同じ種類で時期が近い施策）'}｜記録期間：${LW.find(x=>x[0]===W)[1]}`,h:xtw(`<tr><th>作品</th><th>実施</th>${K.map(k=>`<th class="r">${k[1]}</th>`).join('')}</tr>${X.map(([n,Y,ee],i)=>{const m=lvM(Y,ee,W);return `<tr class="${i?'':'cur'}"><td>${i?n:`<b>${n}</b>`}</td><td>${ee?relLbl(ee.d)+(i&&!isTpl(e)?`<small>近い施策「${ee.label}」</small>`:''):'なし'}</td>${K.map(k=>`<td class="r num">${m?fN(m[k[0]]):'—'}</td>`).join('')}</tr>`}).join('')}<tr><td>類似作の中央値（${pm.length}本）</td><td></td>${K.map(k=>`<td class="r num">${fN(mm(k[0]))}</td>`).join('')}</tr>`,'sqt lvc')+`<div class="note">同じ種類の解禁を、解禁日を0日目にそろえて同じ期間でくらべます。イベント用ダッシュボードの「比較」表と同じ考え方です。</div>`}});
 Object.assign(SRC_USE,{l_sel:['H',3,6,'G',5],l_hour:['H','G'],l_off:[6],l_voice:[3],l_cmp:[3,6,'G',5,'N']});
 
 /* ================= オーガニック ================= */
@@ -4684,8 +4694,8 @@ I('organic','g_media','映画メディアと検索のことば',6,[],(T,d)=>{con
 Object.assign(SRC_USE,{g_sum:[3,4,5,'M'],g_trend:[3,4,5,'M'],g_mix:[6,'T','C',3,5],g_review:[4],g_media:['M',5]});
 
 /* ---------- ページの並びと見出し ---------- */
-PG_ORDER.length=0;PG_ORDER.push('home','pos','acts','team','launch','deliver','organic','interest','repute','audience','check','outlook','plan');
-PG_GSEP.length=0;PG_GSEP.push('acts','organic','audience');
+PG_ORDER.length=0;PG_ORDER.push('home','pos','acts','team','launch','deliver','interest','organic','repute','audience','check','outlook','plan');
+PG_GSEP.length=0;PG_GSEP.push('acts','interest','audience');
 PAGES.sort((a,b)=>PG_ORDER.indexOf(a.k)-PG_ORDER.indexOf(b.k));
 Object.assign(TAB_SHORT,{pos:'比較',team:'担当',launch:'解禁',organic:'有機'});
 TAB_SHORT.organic='反響';
@@ -5574,7 +5584,7 @@ const hvAttr=(labels,series,u)=>{const S2=series.map(s=>({n:s.n||(s.dash?'目標
 
 
 /* v8.25 スマホの下メニューを6つにまとめる（同じまとまりのページは、ページ上部の切り替えで移る） */
-{const MG6=[['home'],['pos'],['acts','team','deliver'],['organic','interest','repute'],['audience'],['outlook']],MG6N={acts:'施策',organic:'反響'},MLK='crew_v8_mlast';
+{const MG6=[['home'],['pos'],['acts','team','deliver'],['interest','organic','repute'],['audience'],['outlook']],MG6N={acts:'施策',interest:'反響'},MLK='crew_v8_mlast';
   let last={};try{last=JSON.parse(localStorage.getItem(MLK)||'{}')}catch(e){}
   const mob=()=>matchMedia('(max-width:900px)').matches;
   const PT=$('#perTop');const _r=render;render=function(){_r();
@@ -5823,6 +5833,9 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-mdopen],
   else if(q.mdrm){const T=cur(),U=MDS[T.k];if(U){if(q.mdrm==='all')delete MDS[T.k];else{delete U[q.mdrm];if(!U.wk&&!U.cm&&!U.pb)delete MDS[T.k]}}mdSave();mdVer++;render();mdForm('取り消しました。'+(MDS[T.k]?'':'見本の数字に戻りました。'))}
   else if(q.mdu){S.mdU=q.mdu;render()}else if(q.mdt){S.mdT=q.mdt;render()}else if(q.mdall!=null){S.mdAll=!S.mdAll;render()}});
 
+/* v8.32 スマホ：「AIに聞く」と案内を、下のメニューの実際の高さの上に置く */
+{const setTH=()=>{const t=$('#tabs');if(!t)return;const h=matchMedia('(max-width:900px)').matches?Math.ceil(t.getBoundingClientRect().height):0;document.documentElement.style.setProperty('--tabh',h+'px')};
+  const _r=render;render=function(){_r();setTH()};addEventListener('resize',setTH);addEventListener('orientationchange',()=>setTimeout(setTH,300))}
 evLoad();appLoad();if(S.page==='plan'||S.page==='check')S.page='home';S.day=cur().today;render();
 </script>
 </body>
