@@ -1763,6 +1763,22 @@ table.sl-t td.sl-best{background:#eef3f9}
 .md-tyl select{border:1px solid var(--rule2);border-radius:8px;padding:5px 8px;font-size:13px;background:#fff}
 .md-ok{background:var(--goodfill);color:var(--goodtx);border:1px solid var(--goodln);border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
 @media(max-width:600px){.md-v{visibility:hidden}.md-col.pk .md-v{visibility:visible}.md-bar>.btn{margin-left:0}.md-xs span{font-size:9.5px}}
+/* v8.30 ヘッダー（PC）：作品・アカウント・日付の幅を固定し、スライダーの位置と長さを動かさない */
+@media(min-width:901px){
+ .top .top-in{gap:10px}
+ .top .top-in>.sp{display:none}
+ .top #selTitle{flex:0 0 auto;width:clamp(160px,16vw,250px);max-width:none;text-overflow:ellipsis}
+ .top #acctChip{flex:0 0 auto;display:inline-block;width:clamp(120px,13vw,220px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+ .top #acctChip[hidden]{display:inline-block;visibility:hidden}
+ .top .datebox{flex:0 0 auto;gap:8px}
+ .top .datebox #phaseChip{flex:0 0 92px;box-sizing:border-box;text-align:center;white-space:nowrap}
+ .top .datebox input[type=range]{flex:0 0 170px;width:170px}
+ .top .datebox #dateLbl{flex:0 0 80px;min-width:0;overflow:hidden;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+ .top .datebox #dateLbl .fut{font-size:0;line-height:1}
+ .top .datebox #dateLbl .fut::after{content:'見本';font-size:10.5px;font-style:normal;font-weight:700;color:#4a3a10;background:#f3dfae;border-radius:99px;padding:1px 6px}
+}
+@media(min-width:901px) and (max-width:1180px){.top .brand span{display:none}}
+@media(min-width:901px){.top .datebox{position:relative}body.plan-mode:not(.pg-check) .top .datebox::after{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;border-radius:999px;background:rgba(16,40,34,.72);color:#fff;font-size:12px;font-weight:700}}
 </style>
 </head>
 <body>
@@ -4218,7 +4234,7 @@ function render(){acctFix();syncPeers();const T=cur(),d=S.day;
   const PM=S.page==='plan'||S.page==='check';document.body.classList.toggle('plan-mode',PM);document.body.classList.toggle('pg-check',S.page==='check');$('#btnPlan').innerHTML=PM?'← ダッシュボードに戻る':`${TAB_IC.plan}宣伝設計`;$('#btnPlan').setAttribute('aria-pressed',PM);
   $('#btnPeers').innerHTML=`比べる類似作 <b class="num">${PEERS.length}</b>本${refTx()}${peerChanged()?'<small>選び直し済み</small>':''}`;
   $('#selTitle').innerHTML=titleOpts();{const ac=$('#acctChip'),sa=$('#selAcct'),multi=DISTS.length>1;ac.hidden=!multi;sa.hidden=!multi;if(multi){ac.textContent=S.acct==='all'?'ガイエ｜全社の作品':distN(S.acct)+' のアカウント';sa.innerHTML=[['all','ガイエ（全作品）']].concat(DISTS.map(x=>[x.k,x.n])).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');sa.value=S.acct}}
-  $('#selTitle').value=S.title;$('#selPo').innerHTML=poster(T,{fit:'slice'});$('#phaseChip').textContent=relLbl(d);$('#dateLbl').innerHTML=md(dateOf(T,d))+(d>T.today?'<em class="fut">この先は見本の数字</em>':'');
+  $('#selTitle').value=S.title;$('#selPo').innerHTML=poster(T,{fit:'slice'});$('#phaseChip').textContent=relLbl(d);$('#dateLbl').innerHTML=md(dateOf(T,d))+(d>T.today?'<em class="fut">この先は見本の数字</em>':'');$('#dateLbl').title=d>T.today?'この先は見本の数字':'';$('#acctChip').title=$('#acctChip').textContent.trim()||'見える範囲（配給会社ごとの仕切り）';
   const dy=$('#day');dy.min=-70;dy.max=D1;dy.value=d;
   document.body.classList.toggle('quiet',!!S.quiet);$('#swNote').setAttribute('aria-checked',!S.quiet);$$('#segPhase button').forEach(b=>b.classList.toggle('on',+b.dataset.p===S.phase));$('#segKarte button').classList.toggle('on',!!S.karte);
   document.body.classList.toggle('client',S.client);$('#btnClient').textContent=S.client?'社内表示に戻す':'配給会社の表示にする';
