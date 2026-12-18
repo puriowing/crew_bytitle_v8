@@ -4543,7 +4543,7 @@ function aiNotes(T,d,scope){const L=[],P0=PAST[0],o=xd(T);
   if(!scope||scope==='role'){const cpv=o.dm.filter(m=>m.vr>0).map(m=>({n:m.n,v:m.cpm/1000/m.vr})).sort((a,b)=>b.v-a.v),w=cpv[0],b=cpv[cpv.length-1];
     if(w&&b&&w.v/b.v>1.6)L.push({lv:'info',t:`デジタル広告：再生単価は ${w.n} が ${b.n} の ${f1(w.v/b.v)}倍`,b:`配分を${b.n}に寄せる余地があります（狙う層が違う場合は除く）。`,go:'team',rv:'digital'})}
   if(!scope||scope==='organic'){const pd=xsum(T,'dimp',d-6,d)+xsum(T,'grp',d-6,d)*1e5,og=sumR(T,'buzz',d-6,d)*40+sumR(T,'search',d-6,d)*20,pp=xsum(T,'dimp',d-13,d-7)+xsum(T,'grp',d-13,d-7)*1e5,op=sumR(T,'buzz',d-13,d-7)*40+sumR(T,'search',d-13,d-7)*20,r1=og/(pd+og||1),r0=op/(pp+op||1);
-    L.push({lv:r1>=r0?'good':'warn',t:`オーガニックの割合 ${Math.round(r1*100)}%（前週 ${Math.round(r0*100)}%）`,b:r1>=r0?'有料の露出がなくても話題と検索が続いています。口コミが回り始めたサインです。':'話題と検索が広告に頼り気味です。広告を止めた日に数字が落ちていないか確認します。',go:'organic'})}
+    L.push({lv:r1>=r0?'good':'warn',t:`オーガニックの割合 ${Math.round(r1*100)}%（前週 ${Math.round(r0*100)}%）`,b:r1>=r0?'有料の露出がなくても話題と検索が続いています。口コミが回り始めたサインです。':'話題と検索が広告に頼り気味です。広告を止めた日に数字が落ちていないか確認します。',go:'interest'})}
   if(d>=0&&(!scope||scope==='organic')){const s=at(T,'score',d);if(s!=null)L.push({lv:s>=3.9?'good':'warn',t:`レビューの点数 ${f2(s)}（Filmarks）`,b:s>=3.9?'評価が高い作品です。口コミの投稿を引用する広告・SNS投稿を増やす候補です。':'評価が伸びていません。不満の話題（評判ページ）を確認し、期待とのずれを広告で直す候補です。',go:'repute'})}
   return L}
 function aiBox(T,d,scope,max){const L=aiNotes(T,d,scope).slice(0,max||4);if(!L.length)return '';
@@ -4554,7 +4554,7 @@ I('home','h_roles','担当ごとの状況',12,[],(T,d)=>{const mine=S.role;
   const tiles=ROLES.map(x=>{const m=roleMain(T,x.k,d),[c,t]=x.k==='budget'?(m.p>1.12?['warn','使いすぎ']:m.p<.85?['warn','未消化']:['good','計画どおり']):xtone(m.p),ks=RK[x.k][0].k||'spend';
     return `<button class="xr-tile ${mine===x.k?'mine':''}" data-xrv="${x.k}"><span class="xr-n"><i style="background:${x.c}"></i>${x.n}${mine===x.k?'<em>あなたの担当</em>':''}</span><span class="xr-k">${m.n}</span><span class="xr-v num">${fN(m.v)}<small>${m.u}</small></span><span class="xr-p">${pill(c,t)}<small>${x.k==='budget'?'予算の':'目安の'}${Math.round(x.k==='budget'?m.v/m.goal*100:m.p*100)}%</small></span>${spark(xser(T,ks,d-27,d,d),x.c)}</button>`}).join('');
   return {d:'押すと担当別のページへ｜目安＝類似作の同じ時期の進み方から出した、いまの目標ライン',h:`<div class="xr-tiles">${tiles}</div>`}});
-I('home','h_ai','AIの気づき',12,[],(T,d)=>({d:'作品比較・担当・施策・オーガニックから自動で拾っています',h:aiBox(T,d,null,5)}));
+I('home','h_ai','AIの気づき',12,[],(T,d)=>({d:'作品比較・担当・施策・関心から自動で拾っています',h:aiBox(T,d,null,5)}));
 {const i=ITEMS.findIndex(x=>x.id==='h_todo'),a=ITEMS.splice(ITEMS.findIndex(x=>x.id==='h_roles'),1)[0],b=ITEMS.splice(ITEMS.findIndex(x=>x.id==='h_ai'),1)[0];ITEMS.splice(ITEMS.findIndex(x=>x.id==='h_todo')+1,0,b,a)}
 
 /* ================= 作品比較：過去作・類似作・同時期公開作とくらべる ================= */
@@ -4694,7 +4694,7 @@ I('organic','g_media','映画メディアと検索のことば',6,[],(T,d)=>{con
 Object.assign(SRC_USE,{g_sum:[3,4,5,'M'],g_trend:[3,4,5,'M'],g_mix:[6,'T','C',3,5],g_review:[4],g_media:['M',5]});
 
 /* ---------- ページの並びと見出し ---------- */
-PG_ORDER.length=0;PG_ORDER.push('home','pos','acts','team','launch','deliver','interest','organic','repute','audience','check','outlook','plan');
+PG_ORDER.length=0;PG_ORDER.push('home','pos','acts','team','launch','deliver','interest','repute','audience','check','outlook','plan');
 PG_GSEP.length=0;PG_GSEP.push('acts','interest','audience');
 PAGES.sort((a,b)=>PG_ORDER.indexOf(a.k)-PG_ORDER.indexOf(b.k));
 Object.assign(TAB_SHORT,{pos:'比較',team:'担当',launch:'解禁',organic:'有機'});
@@ -4831,7 +4831,7 @@ Object.assign(XS,{
 const KB=[
   {g:'広告',sub:'デジタル広告（有料）',c:'#b06a12',m:[['表示回数','dimp'],['動画再生','dview'],['リンククリック','dclk']],rv:'digital'},
   {g:'YouTube・TikTok',sub:'公式の動画（広告含む）',c:'#c4302b',m:[['動画再生数','vid']],rv:'sns'},
-  {g:'X話題',sub:'オーガニック',c:M.buzz.c,m:[['投稿数','buzz'],['投稿者数','auth'],['推定インプレッション','bimp']],go:'organic'},
+  {g:'X話題',sub:'オーガニック',c:M.buzz.c,m:[['投稿数','buzz'],['投稿者数','auth'],['推定インプレッション','bimp']],go:'interest'},
   {g:'X・Instagram公式',sub:'オーガニックのみ',c:'#1b3a5b',m:[['インプレッション','oxi'],['エンゲージメント','oeng'],['フォロワー','fol']],rv:'sns'},
   {g:'公式サイト',sub:'GA4',c:'#4a8f6d',m:[['セッション','ses'],['チケットページへ','tk']],rv:'site'}];
 const wow=(T,k,d)=>{if(XS[k].lvl){const a=xa(T,k,d),b=xa(T,k,d-7);return {v:a-b,p:null}}const v=xsum(T,k,d-6,d),p=xsum(T,k,d-13,d-7);return {v,p:p?v/p-1:null}};
@@ -4873,7 +4873,7 @@ I('home','h_evnums','施策ごとの実数',12,[],(T,d)=>{const L=T.ev.filter(e=
   return {d:'施策の日から3日間の合計。色つき＝この一覧の中央値の1.5倍以上',h:xtw(`<tr><th>日付</th><th>カテゴリ</th><th>施策</th>${K.map(k=>`<th class="r">${k[1]}</th>`).join('')}</tr>${L.map(e=>`<tr><td>${md(dateOf(T,e.d))}<small>${relLbl(e.d)}</small></td><td><span class="chip" style="background:${CH[e.ch].c};color:#fff;border-color:${CH[e.ch].c}">${CH[e.ch].n}</span></td><td>${e.label}</td>${K.map(([k])=>{const x=v(e,k),hi=x>=base(k)*1.5;return `<td class="r num ${hi?'kb-hi':''}">${fN(x)}</td>`}).join('')}</tr>`).join('')}`)+`<div class="note">データポータル「まとめ」の施策一覧と同じ並びです。施策を押すと「施策」ページでくわしく見られます。</div>`}});
 Object.assign(SRC_USE,{h_board:[6,3,'G',4,5],h_evnums:[3,6,'G']});
 {const v=ITEMS.find(x=>x.id==='h_verdict');if(v){v.deep=true;v.t='エンゲージメントスコア（類似作の中の位置）'}
- const ai=ITEMS.find(x=>x.id==='h_ai');if(ai){ai.w=7;ai.fn0=ai.fn;ai.fn=(T,d)=>({d:'作品比較・担当・施策・オーガニックから',h:aiBox(T,d,null,4)})}
+ const ai=ITEMS.find(x=>x.id==='h_ai');if(ai){ai.w=7;ai.fn0=ai.fn;ai.fn=(T,d)=>({d:'作品比較・担当・施策・関心から',h:aiBox(T,d,null,4)})}
  const mv=(id,after)=>{const i=ITEMS.findIndex(x=>x.id===id),it=ITEMS.splice(i,1)[0];const j=after?ITEMS.findIndex(x=>x.id===after)+1:ITEMS.findIndex(x=>x.page==='home');ITEMS.splice(j,0,it)};
  mv('h_board');mv('h_ai','h_board');mv('h_todo','h_ai');mv('h_roles','h_todo');mv('h_evnums','h_roles')}
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-xdeep]');if(!t)return;ev.stopPropagation();S.deepOpen.home=true;render();const el=$('#it-'+t.dataset.xdeep);if(el){el.scrollIntoView({block:'center'});el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),1500)}},true);
@@ -5005,7 +5005,7 @@ const TEAM_COL=[
   {k:'sns',m:[['oxi','X・Instagram公式のインプレッション'],['vid','YouTube・TikTokの動画再生'],['oeng','エンゲージメント'],['fol','フォロワー']]},
   {k:'pub',m:[['art','記事数'],['pv','記事の推定PV']]},
   {k:'site',m:[['ses','セッション'],['tk','チケットページへ']]},
-  {k:'organic',n:'オーガニック（反響）',c:M.buzz.c,go:'organic',m:[['buzz','X話題の投稿数'],['auth','投稿者数'],['search','検索'],['clip','Clip!（観たい登録）'],['sent','センチメント（好意的な声）']]}];
+  {k:'organic',n:'反響（話題・検索・評判）',c:M.buzz.c,go:'interest',m:[['buzz','X話題の投稿数'],['auth','投稿者数'],['search','検索'],['clip','Clip!（観たい登録）'],['sent','センチメント（好意的な声）']]}];
 const fmtP=(k,p,v)=>v==null?'—':XS[k].rate?f1(v):XS[k].lvl&&p!=='cum'?(v>=0?'+':'')+fN(v):fN(v);
 function teamCol(T,d,col){const p=S.per,r=col.k==='organic'?{n:col.n,c:col.c}:roleOf(col.k),cm=perCmp(p);
   let st='';if(col.k!=='organic'){const m=roleMain(T,col.k,d),[c,t]=col.k==='budget'?(m.p>1.12?['warn','使いすぎ']:m.p<.85?['warn','未消化']:['good','計画どおり']):xtone(m.p);
@@ -5304,30 +5304,29 @@ const pfDot=pf=>`<i class="cdot" style="background:${PFC4[pf]||'#888'}"></i>${pf
 
 /* ================= オーガニック：①検索 ②SNS話題 ③映画メディア ================= */
 ['g_sum','g_trend','g_review','g_media'].forEach(id=>{const it=ITEMS.find(x=>x.id===id);if(it)it.hide=()=>true});
-const OG3=[{k:'search',n:'検索',sub:'作品名で調べられた回数',c:M.search.c,go:'og_search'},{k:'buzz',n:'SNS話題',sub:'X話題の投稿数',c:M.buzz.c,go:'og_buzz'},{k:'mv',n:'映画メディア',sub:'Clip!（観たい登録）',c:'#9c4f3e',go:'og_movie'}];
+const OG3=[{k:'search',n:'検索',sub:'作品名で調べられた回数',c:M.search.c,go:'og_search'},{k:'buzz',n:'SNS話題',sub:'X話題の投稿数',c:M.buzz.c,go:'og_buzz'},{k:'mv',n:'観たい登録',sub:'Clip!（Filmarks）',c:'#9c4f3e',go:'og_movie'}];
 const ogv3=(X,k,a,b)=>k==='mv'?sumR(X,'clip',a,b):sumR(X,k,a,b);
 I('organic','og_sum','オーガニックの3つの数字',12,[],(T,d)=>{const p=S.per,[a,b]=perW(p,d),w=perPrev(p,d),cm=perCmp(p);
   const tile=o=>{const v=ogv3(T,o.k,a,b),q=w?ogv3(T,o.k,w[0],w[1]):null,ps=pctOf(v,PEERS.map(X=>ogv3(X,o.k,a,b)));
-    const ex=o.k==='mv'?`<span class="tc-rs"><span class="tc-r"><em>レビュー数</em><b class="num">${d>=0?fN(sumR(T,'mark',0,d)+xsum(T,'rv',0,d)):'公開後'}</b></span><span class="tc-r"><em>レビューの点数（Filmarks）</em><b class="num">${d>=0?f2(at(T,'score',d)):'公開後'}</b></span><span class="tc-r"><em>映画メディアの記事</em><b class="num">${fN(xsum(T,'org',a,b))}本</b></span></span>`
+    const ex=o.k==='mv'?`<span class="tc-rs"><span class="tc-r"><em>累計</em><b class="num">${fN(sumR(T,'clip',D0,d))}人</b></span><span class="tc-r"><em>映画サイトのランキング</em><b class="num">${xd(T).rank[d-D0]}位</b></span><span class="tc-r"><em>映画メディアの記事</em><b class="num">${fN(xsum(T,'org',a,b))}本</b></span></span>`
       :o.k==='search'?`<span class="tc-rs"><span class="tc-r"><em>いちばん多いキーワード</em><b>${(ogKw(T,d).filter(x=>x.t!=='作品名だけ').sort((x,y)=>y.v-x.v)[0]||{q:'—'}).q.replace(T.name,'').trim()}</b></span></span>`
       :`<span class="tc-rs"><span class="tc-r"><em>投稿者数</em><b class="num">${fN(xsum(T,'auth',a,b))}人</b></span><span class="tc-r"><em>いちばん多いトピックス</em><b>${tpData(T,d)[0].n}</b></span></span>`;
     return `<button class="tc" data-xjump="${o.go}"><span class="tc-h"><i style="background:${o.c}"></i>${o.n}</span><span class="tc-k">${o.sub}<small>${perN(p)}</small></span><span class="tc-v num">${fN(v)}</span><span class="tc-c">${cm&&q?dpx(v/q-1,cm):''}<span class="kb-l">類似作で</span>${pill(ps>=60?'good':ps>=40?'neu':'bad',TIERS[tierOf(ps)])}</span>${spark(slice(T,o.k==='mv'?'clip':o.k,d-27,d,d),o.c)}${ex}</button>`};
   return {d:`${perN(p)}（${perTx(T,p,d)}）｜押すと下のくわしい数字へ`,h:`<div class="x-ctl kb-per"><span class="kb-l">フォーカスする期間</span>${perSeg()}</div><div class="tc-g og3">${OG3.map(tile).join('')}</div>`}});
 const ogTrend=(T,d,k,c)=>{const a=D0,b=Math.min(D1,Math.max(d,0)+7),v=[];for(let x=a;x<=b;x++)v.push(x>d?null:at(T,k,x));const band=[[],[]];for(let x=a;x<=b;x++){const pv=PEERS.map(p=>at(p,k,x));band[0].push(qt(pv,.25));band[1].push(qt(pv,.75))}
   return chart(T,[{n:'類似作の幅（真ん中の半分）',band,c:'#8a929a'},{n:'この作品',vals:v,c}],{a,b,u:'',h:170,marks:evMarks(T)})};
-I('organic','og_search','検索',12,[],(T,d)=>{const L=ogKw(T,d).filter(x=>x.t!=='作品名だけ').sort((a,b)=>b.v-a.v).slice(0,10),mx=Math.max(...L.map(x=>x.v),1);
-  return {d:'作品名で調べられた回数（1日ごと）と、一緒に検索されたキーワード（過去7日間）',h:`<div class="two"><div><div class="sub-h">検索の推移<small>灰色の帯＝類似作の真ん中の半分</small></div>${ogTrend(T,d,'search',M.search.c)}</div>
-    <div><div class="sub-h">検索されるキーワード<small>過去7日間の推定回数</small></div>${L.map(x=>`<div class="kw-r"><span class="kw-q">${x.q}</span><span class="kw-b"><i style="width:${x.v/mx*100}%"></i></span><b class="num">${fN(x.v)}</b><span class="kw-tag">${x.isNew?'<span class="xt warn">新しく出てきた</span>':x.r&&x.r>=1.5?`<span class="xt good">急上昇 ×${f1(x.r)}</span>`:''}</span></div>`).join('')}<div class="note">くわしい中身（伸びたキーワード・話題のトピックス）は「関心」ページへ。</div></div></div>`}});
-I('organic','og_buzz','SNS話題',12,[],(T,d)=>{const B7=sumR(T,'buzz',d-6,d),P7=sumR(T,'buzz',d-13,d-7),sh=[.62,.14,.16,.08];
+I('organic','og_search','検索の回数',12,[],(T,d)=>{const S7=sumR(T,'search',d-6,d),P7=sumR(T,'search',d-13,d-7),ps=pctOf(S7,PEERS.map(X=>sumR(X,'search',d-6,d))),up=ogKw(T,d).filter(x=>x.t!=='作品名だけ'&&(x.isNew||(x.r||0)>1.15)).sort((a,b)=>(b.isNew?99:b.r)-(a.isNew?99:a.r))[0];
+  return {d:'作品名で調べられた回数（1日ごと）',h:`<div class="two"><div><div class="sub-h">検索の推移<small>灰色の帯＝類似作の真ん中の半分</small></div>${ogTrend(T,d,'search',M.search.c)}</div>
+    <div><div class="kpis" style="margin-bottom:10px">${kpi('検索（過去7日間）',fN(S7),'回',P7?dpx(S7/P7-1,'前週比'):'')}${kpi('類似作の中で',TIERS[tierOf(ps)],'','同じ時期の7日間でくらべて')}${kpi('いちばん伸びたキーワード',up?up.q.replace(T.name,'').trim():'—','',up?(up.isNew?'新しく出てきた':'前週比 '+pctTx(up.r-1)):'')}</div>
+      <div class="note">何と一緒に検索されたかは、すぐ下の「検索キーワード」にあります。</div></div></div>`}});
+I('organic','og_buzz','SNS話題の量',12,[],(T,d)=>{const B7=sumR(T,'buzz',d-6,d),P7=sumR(T,'buzz',d-13,d-7),sh=[.62,.14,.16,.08];
   return {d:'Xほかの投稿数（1日ごと）と、媒体の内訳（過去7日間）',h:`<div class="two"><div><div class="sub-h">投稿数の推移<small>灰色の帯＝類似作の真ん中の半分</small></div>${ogTrend(T,d,'buzz',M.buzz.c)}</div>
     <div><div class="kpis" style="margin-bottom:10px">${kpi('投稿数（過去7日間）',fN(B7),'件',P7?dpx(B7/P7-1,'前週比'):'')}${kpi('投稿者数',fN(xsum(T,'auth',d-6,d)),'人','')}${kpi('推定インプレッション',fN(xsum(T,'bimp',d-6,d)),'回','')}</div>
-      <div class="sub-h">媒体の内訳</div>${stack(PFS4.map((p,i)=>({l:p,v:sh[i],c:PFC4[p]})))}<div class="note">投稿の中身（トピックス・人気投稿・抜粋）は「関心」ページ、公開後の評価は「評判」ページへ。</div></div></div>`}});
-I('organic','og_movie','映画メディア',12,[],(T,d)=>{const o=xd(T),post=d>=0,rk=o.rank[d-D0],rk7=o.rank[Math.max(0,d-D0-7)];
-  const rows=[['Filmarks',fN(sumR(T,'clip',D0,d)),post?fN(sumR(T,'mark',0,d)):'—',post?f2(at(T,'score',d)):'—','5点満点',pill('warn','要確認')],['映画.com','—',post?fN(xsum(T,'rv',0,d)*.6):'—',post?o.rvS.eiga:'—','5点満点',pill('bad','追加したい')],['Yahoo!映画','—',post?fN(xsum(T,'rv',0,d)*.4):'—',post?o.rvS.yahoo:'—','5点満点',pill('bad','追加したい')]];
-  return {d:'観たい登録・レビュー数・レビューの点数と、映画サイトでの扱われ方',h:`<div class="two"><div><div class="sub-h">レビューサイト</div>${xtw(`<tr><th>サイト</th><th class="r">観たい登録</th><th class="r">レビュー数</th><th class="r">点数</th><th></th><th>データ</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td class="r num">${r[1]}</td><td class="r num">${r[2]}</td><td class="r num"><b>${r[3]}</b></td><td class="kb-l">${r[4]}</td><td>${r[5]}</td></tr>`).join('')}`,'x-nw')}
-    <div class="sub-h">Clip!（観たい登録）の積み上がり</div>${(()=>{const a=D0,b=Math.max(d,0),cum=[],pc=[];let s=0;for(let x=a;x<=b;x++){s+=at(T,'clip',x)||0;cum.push(x>d?null:s)}const band=[[],[]];for(let x=a;x<=b;x++){const v=PEERS.map(p=>sumR(p,'clip',D0,x));band[0].push(qt(v,.25));band[1].push(qt(v,.75))}return chart(T,[{n:'類似作の幅',band,c:'#8a929a'},{n:'この作品',vals:cum,c:COL.self}],{a,b,u:'人',h:130})})()}</div>
-    <div><div class="kpis">${kpi('映画サイトのランキング',rk,'位',`1週前 ${rk7}位`)}${kpi('映画メディアの記事（過去7日間）',fN(xsum(T,'org',d-6,d)),'本','パブ配信によらない記事')}${post?kpi('レビューの点数（Filmarks）',f2(at(T,'score',d)),'点',`類似作の中央値 ${f2(med(PEERS.map(p=>at(p,'score',d))))}点`):kpi('レビュー','公開後','','レビューと点数は公開後に出ます')}</div>
-      <div class="note">レビューの中身（よかった点・不満点）は「評判」ページへ。</div></div></div>`}});
+      <div class="sub-h">媒体の内訳</div>${stack(PFS4.map((p,i)=>({l:p,v:sh[i],c:PFC4[p]})))}<div class="note">話している中身は、すぐ下の「SNS話題のトピックス」にあります。公開後の評価は「評判」ページへ。</div></div></div>`}});
+I('organic','og_movie','観たい登録と映画メディア',12,[],(T,d)=>{const o=xd(T),rk=o.rank[d-D0],rk7=o.rank[Math.max(0,d-D0-7)],C7=sumR(T,'clip',d-6,d),Q7=sumR(T,'clip',d-13,d-7);
+  return {d:'Clip!（観たい登録）の積み上がりと、映画サイトでの扱われ方',h:`<div class="two"><div><div class="sub-h">Clip!（観たい登録）の積み上がり<small>灰色の帯＝類似作の真ん中の半分</small></div>${(()=>{const a=D0,b=Math.max(d,0),cum=[];let s=0;for(let x=a;x<=b;x++){s+=at(T,'clip',x)||0;cum.push(x>d?null:s)}const band=[[],[]];for(let x=a;x<=b;x++){const v=PEERS.map(p=>sumR(p,'clip',D0,x));band[0].push(qt(v,.25));band[1].push(qt(v,.75))}return chart(T,[{n:'類似作の幅',band,c:'#8a929a'},{n:'この作品',vals:cum,c:COL.self}],{a,b,u:'人',h:170})})()}</div>
+    <div><div class="kpis">${kpi('観たい登録（過去7日間）',fN(C7),'人',Q7?dpx(C7/Q7-1,'前週比'):'')}${kpi('映画サイトのランキング',rk,'位',`1週前 ${rk7}位`)}${kpi('映画メディアの記事（過去7日間）',fN(xsum(T,'org',d-6,d)),'本','パブ配信によらない記事')}</div>
+      <div class="note">${d>=0?'レビューの数と点数、中身（よかった点・不満点）は「評判」ページへ。':'レビューと点数は公開後に「評判」ページに出ます。'}</div></div></div>`}});
 Object.assign(SRC_USE,{og_sum:[5,3,4,'M'],og_search:[5,'Q'],og_buzz:[3],og_movie:[4,'M']});
 {const ids=['og_sum','og_search','og_buzz','og_movie'],its=ids.map(id=>ITEMS.splice(ITEMS.findIndex(x=>x.id===id),1)[0]),j=ITEMS.findIndex(x=>x.page==='organic');ITEMS.splice(j<0?ITEMS.length:j,0,...its)}
 
@@ -5584,7 +5583,7 @@ const hvAttr=(labels,series,u)=>{const S2=series.map(s=>({n:s.n||(s.dash?'目標
 
 
 /* v8.25 スマホの下メニューを6つにまとめる（同じまとまりのページは、ページ上部の切り替えで移る） */
-{const MG6=[['home'],['pos'],['acts','team','deliver'],['interest','organic','repute'],['audience'],['outlook']],MG6N={acts:'施策',interest:'反響'},MLK='crew_v8_mlast';
+{const MG6=[['home'],['pos'],['acts','team','deliver'],['interest','repute'],['audience'],['outlook']],MG6N={acts:'施策',interest:'反響'},MLK='crew_v8_mlast';
   let last={};try{last=JSON.parse(localStorage.getItem(MLK)||'{}')}catch(e){}
   const mob=()=>matchMedia('(max-width:900px)').matches;
   const PT=$('#perTop');const _r=render;render=function(){_r();
@@ -5836,6 +5835,18 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-mdopen],
 /* v8.32 スマホ：「AIに聞く」と案内を、下のメニューの実際の高さの上に置く */
 {const setTH=()=>{const t=$('#tabs');if(!t)return;const h=matchMedia('(max-width:900px)').matches?Math.ceil(t.getBoundingClientRect().height):0;document.documentElement.style.setProperty('--tabh',h+'px')};
   const _r=render;render=function(){_r();setTH()};addEventListener('resize',setTH);addEventListener('orientationchange',()=>setTimeout(setTH,300))}
+/* v8.34 オーガニックのページを関心に統合（話題の量→検索→SNS話題→観たい登録・映画メディア→認知と観たい気持ち） */
+{const ix=PAGES.findIndex(p=>p.k==='organic');if(ix>=0)PAGES.splice(ix,1);
+  const pg=PAGES.find(p=>p.k==='interest');if(pg)pg.q='どれだけ調べられ、話題になり、観たいと思われているか（検索・SNS話題・観たい登録・調査）';
+  const ORD=['og_sum','og_search','k_kw','og_buzz','k_topics','k_words','k_posts','k_voice','og_movie'],
+    HD={og_search:'検索',k_kw:'検索',og_buzz:'SNS話題',k_topics:'SNS話題',k_words:'SNS話題',k_posts:'SNS話題',k_voice:'SNS話題',og_movie:'観たい登録・映画メディア',i_aware:'認知と観たい気持ち',h_funnel:'認知と観たい気持ち',ux_B:'認知と観たい気持ち',u_pre2:'認知と観たい気持ち'};
+  ITEMS.forEach(x=>{if(x.page==='organic')x.page='interest';if(x.page==='interest'&&HD[x.id]&&!x.deep)x.hd=HD[x.id]});
+  const mv=ORD.map(id=>ITEMS.findIndex(x=>x.id===id)).filter(i=>i>=0).sort((a,b)=>b-a).map(i=>ITEMS.splice(i,1)[0]).reverse(),
+    ord=ORD.map(id=>mv.find(x=>x.id===id)).filter(Boolean),j=ITEMS.findIndex(x=>x.page==='interest');
+  ITEMS.splice(j<0?ITEMS.length:j,0,...ord);
+  const it=ITEMS.find(x=>x.id==='og_sum');if(it)it.t='話題の量';
+  const _sp=setPage;setPage=function(p,hit){return _sp(p==='organic'?'interest':p,hit)};
+  if(S.page==='organic')S.page='interest'}
 evLoad();appLoad();if(S.page==='plan'||S.page==='check')S.page='home';S.day=cur().today;render();
 </script>
 </body>
