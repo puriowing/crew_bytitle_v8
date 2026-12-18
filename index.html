@@ -1779,6 +1779,13 @@ table.sl-t td.sl-best{background:#eef3f9}
 }
 @media(min-width:901px) and (max-width:1180px){.top .brand span{display:none}}
 @media(min-width:901px){.top .datebox{position:relative}body.plan-mode:not(.pg-check) .top .datebox::after{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;border-radius:999px;background:rgba(16,40,34,.72);color:#fff;font-size:12px;font-weight:700}}
+/* v8.31 タイトルエリア：公開日・公開規模・いま を3行の表に固定（日によって折り返しが変わらないように） */
+.hero .hero-meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;align-items:baseline}
+.hero .hero-meta>span:nth-child(odd){white-space:nowrap}
+.hero .hero-meta b{margin:0 3px 0 0}
+@media(max-width:900px){.hero .hero-meta{gap:1px 8px}}
+.top .datebox #dateLbl{flex-basis:98px;gap:3px}
+.top .datebox #dateLbl .fut::after{font-size:10px;padding:1px 4px}
 </style>
 </head>
 <body>
@@ -3658,7 +3665,7 @@ function heroHTML(T,d){const th=thOf(T),rec=crList(T).filter(c=>c.d<=d).slice(-3
   return `<section class="hero"><div class="hero-bg">${svgW(1200,320,scene(th,1200,320,T.seed*41,{hz:.86,fs:.42,fx:.8}))}</div><div class="hero-in">
     <div class="hero-po">${poster(T)}</div>
     <div class="hero-tx"><span class="chip">${T.kind}・${T.genre}</span><h1>${T.name}</h1><p class="hero-copy">${th.copy}</p>
-      <div class="hero-meta"><span>公開日<b class="num">${o.getFullYear()}.${o.getMonth()+1}.${o.getDate()}</b></span><span>公開規模<b class="num">${scFixed(d)?T.screens:"約"+scAbout(T)}</b>スクリーン${scFixed(d)?"":"（予定）"}</span><span>いま<b>${relLbl(d)}</b></span></div>
+      <div class="hero-meta"><span>公開日</span><span><b class="num">${o.getFullYear()}.${o.getMonth()+1}.${o.getDate()}</b></span><span>公開規模</span><span><b class="num">${scFixed(d)?T.screens:"約"+scAbout(T)}</b>スクリーン${scFixed(d)?"（確定）":"（予定）"}</span><span>いま</span><span><b>${relLbl(d)}</b></span></div>
       ${has(6)?`<button class="btn ghost" data-page="creative">素材をすべて見る（${n}点）</button>`:''}</div>
     ${has(6)&&rec.length?`<div class="hero-strip"><em>最近出した素材</em>${rec.map(c=>`<button data-cr="${c.id}"><span class="cr-th k-${c.k}" style="background:${th.g[0]}">${crArt(T,c)}</span><small>${c.n}</small></button>`).join('')}</div>`:''}</div></section>`}
 function matArt(T,n){const i=n.length*7;return /ポスター|ビジュアル/.test(n)?poster(T,{fit:'slice'}):/SNS/.test(n)?sqImg(T,i,''):movThumb(T,i,'','')}
