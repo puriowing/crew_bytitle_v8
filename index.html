@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="CREW作品">
-<title>CREW 作品分析</title>
+<title>CREW 作品ダッシュボード（詳細）</title>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Nunito:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -1800,12 +1800,13 @@ table.lvc td:nth-child(n+3){white-space:nowrap}
 #dlNote{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:9999;background:#2b2f33;color:#fff;border-radius:10px;padding:9px 10px 9px 16px;font-size:12.5px;line-height:1.5;display:flex;gap:10px;align-items:center;width:max-content;max-width:min(92vw,560px);box-shadow:0 6px 20px rgba(0,0,0,.22)}
 #dlNote button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer;padding:2px 6px}
 .card.dl-hit{outline:3px solid #2d5f96;outline-offset:3px;transition:outline-color .4s}
+@media(min-width:1181px){.top .brand{display:flex;flex-direction:column;line-height:1.15}.top .brand span{margin-left:0;margin-top:2px;font-size:10px;letter-spacing:0}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="top-in">
-    <div class="brand">CREW<span>作品分析</span></div>
+    <div class="brand">CREW<span>作品ダッシュボード（詳細）</span></div>
     <span id="selPo" class="sel-po"></span><select id="selTitle" class="sel" aria-label="作品"></select>
     <button id="acctChip" class="chip acct-chip" data-fw hidden title="見える範囲（配給会社ごとの仕切り）"></button>
     <div class="datebox">
@@ -5865,7 +5866,7 @@ function deepLink(){
   const it=iid&&ITEMS.find(x=>x.id===iid);
   S.page=it?it.page:'home';if(it)S.deepOpen[it.page]=true;
   appSave=function(){};
-  DL={it:it?it.id:null,note:sub?`見本：「${tn}」の作品分析は用意していないため、見本の作品「${X.name}」で表示しています。`:''};
+  DL={it:it?it.id:null,note:sub?`見本：「${tn}」の詳細は用意していないため、見本の作品「${X.name}」で表示しています。`:''};
   try{const u=new URL(location.href);['t','d','day','it'].forEach(k=>u.searchParams.delete(k));history.replaceState(null,'',u)}catch(e){}
 }
 function deepAfter(){if(!DL)return;
