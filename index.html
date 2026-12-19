@@ -1796,6 +1796,10 @@ table.lvc td:nth-child(n+3){white-space:nowrap}
  table.lvc tr.cur td:nth-child(1){background:#fbf3e6}
  table.lvc th:nth-child(2),table.lvc td:nth-child(2){min-width:8.5em}
 }
+#dlNote.out{opacity:0;transition:opacity .4s}
+#dlNote{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:9999;background:#2b2f33;color:#fff;border-radius:10px;padding:9px 10px 9px 16px;font-size:12.5px;line-height:1.5;display:flex;gap:10px;align-items:center;width:max-content;max-width:min(92vw,560px);box-shadow:0 6px 20px rgba(0,0,0,.22)}
+#dlNote button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer;padding:2px 6px}
+.card.dl-hit{outline:3px solid #2d5f96;outline-offset:3px;transition:outline-color .4s}
 </style>
 </head>
 <body>
@@ -5847,7 +5851,33 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-mdopen],
   const it=ITEMS.find(x=>x.id==='og_sum');if(it)it.t='話題の量';
   const _sp=setPage;setPage=function(p,hit){return _sp(p==='organic'?'interest':p,hit)};
   if(S.page==='organic')S.page='interest'}
-evLoad();appLoad();if(S.page==='plan'||S.page==='check')S.page='home';S.day=cur().today;render();
+/* サマリーからの直接リンク：?t=作品名&d=配給&day=公開からの日数&it=項目 */
+let DL=null;
+function deepLink(){
+  const tn=qs.get('t');if(!tn)return;
+  const dn=qs.get('d')||'',dy=qs.has('day')?Math.round(+qs.get('day')):null,iid=qs.get('it');
+  const defs=TITLE_DEFS.map(x=>TT[x.k]).filter(Boolean);if(!defs.length)return;
+  let X=defs.find(x=>x.name===tn);const sub=!X;
+  if(!X){const dk=(DISTS.find(x=>x.n===dn||(dn&&(x.n.includes(dn)||dn.includes(x.n))))||{}).k,pool=defs.filter(x=>dk&&x.dist===dk),P=pool.length?pool:defs,ok=P.filter(x=>dy==null||x.today>=dy);
+    X=(ok.length?ok:P).slice().sort((a,b)=>dy==null?0:Math.abs(a.today-dy)-Math.abs(b.today-dy))[0]}
+  S.title=X.k;S.openEv=null;if(DISTS.length>1)S.acct=X.dist;
+  S.day=dy==null?X.today:Math.max(-84,Math.min(X.today,dy));
+  const it=iid&&ITEMS.find(x=>x.id===iid);
+  S.page=it?it.page:'home';if(it)S.deepOpen[it.page]=true;
+  appSave=function(){};
+  DL={it:it?it.id:null,note:sub?`見本：「${tn}」の作品分析は用意していないため、見本の作品「${X.name}」で表示しています。`:''};
+  try{const u=new URL(location.href);['t','d','day','it'].forEach(k=>u.searchParams.delete(k));history.replaceState(null,'',u)}catch(e){}
+}
+function deepAfter(){if(!DL)return;
+  const hd=document.querySelector('header.top'),hb=hd?hd.getBoundingClientRect().bottom:0;let n=null;
+  if(DL.note){n=document.createElement('div');n.id='dlNote';n.style.top=(hb+8)+'px';n.innerHTML=`<span>${escT(DL.note)}</span><button type="button" aria-label="閉じる">✕</button>`;n.querySelector('button').onclick=()=>n.remove();document.body.appendChild(n);setTimeout(()=>{n.classList.add('out');setTimeout(()=>n.remove(),400)},12000)}
+  if(!DL.it)return;
+  const id='it-'+DL.it,until=Date.now()+3200,mark=()=>{const e=document.getElementById(id);if(e&&Date.now()<until)e.classList.add('dl-hit')};
+  const _r=render;render=function(){_r.apply(this,arguments);mark()};
+  setTimeout(()=>{const el=document.getElementById(id);if(!el)return;const off=(n&&n.isConnected?n.getBoundingClientRect().bottom:hb)+12;scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:'smooth'});mark()},150);
+  setTimeout(()=>{render=_r;const e=document.getElementById(id);if(e)e.classList.remove('dl-hit')},3300);
+}
+evLoad();appLoad();if(S.page==='plan'||S.page==='check')S.page='home';S.day=cur().today;deepLink();render();deepAfter();
 </script>
 </body>
 </html>
