@@ -6136,7 +6136,7 @@ function gl11Hint(z){const f=[];
       <td class="wr-ev">${evH(z)}</td></tr>`).join('')}</table></div>`;
   const mb=`<div class="wr-m">${rows.map(z=>`<div class="wr-c ${rc(z)}"><div class="wr-ch"><b>${z.i+1}週目の週末</b><small>${md(dateOf(T,7*z.i))}〜</small>${z.r!=null?`<span class="wr-g ${gl11Cl(z.gap)}">前週比 ${gl11Pc(z.r)}${z.gap!=null?`（${gl11Sg(z.gap)}）`:''}</span>`:''}</div>
       <div class="wr-kv"><span>興収 <b class="num">${fN(z.v)}円</b></span><span>上映 <b class="num">${fN(z.sh)}回</b>${z.shR!=null?`（${gl11Pc(z.shR)}）`:''}</span><span>席の埋まり <b class="num">${f1(z.fill)}%</b></span><span>宣伝費 <b class="num">${fN(z.sp)}円</b></span><span>TV <b class="num">${z.cm+z.pb}本</b></span></div>
-      ${z.rel.length?`<div class="wr-cl"><em>公開</em>${relH(z)}</div>`:''}<div class="wr-cl"><em>打ち手</em>${evH(z)}</div></div>`).join('')}</div>`;
+      ${z.rel.length?`<div class="wr-cl"><em>公開</em><span class="wr-cv">${relH(z)}</span></div>`:''}<div class="wr-cl"><em>打ち手</em><span class="wr-cv">${evH(z)}</span></div></div>`).join('')}</div>`;
   const a3=has(2)?`<div class="note">宣伝と内容が「ちがった」と感じた人 <b class="num">${f1(cqDiff(cq(T,d)))}%</b>（類似作の中央値 ${f1(cqMed(cqDiff,d))}%）。多いほど、2週目以降に落ちやすい傾向があります。</div>`:'';
   return {d:`${relLbl(d)}の時点｜1行＝1週。興収と、その週の上映・競合・宣伝を並べる`,h:`${lead}${tb}${mb}
     <div class="note">週末＝金〜日の3日間。宣伝費・TVの露出・打ち手は、その週末までの7日間。類似作との差＝この作品の前週比から、類似作（${pn}本）の同じ週の前週比の中央値を引いたもの。上映回数・席は上映スケジュールから、TVの露出はMデータから（いまは見本）。1席あたりの興収＝週末の興収÷用意された席。</div>${a3}
@@ -6177,7 +6177,10 @@ function gl11Hint(z){const f=[];
   .wr-kv{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px}
   .wr-cl{font-size:12.5px;margin-top:4px;display:flex;gap:8px;align-items:flex-start}
   .wr-cl em{font-style:normal;color:var(--sub);flex:none;font-size:11.5px;padding-top:1px}
-  .wr-cl .wr-rel{display:inline;margin-right:8px}.wr-cl .wa-ev{display:inline-flex;margin-right:8px}
+  .wr-cv{flex:1;min-width:0}.wr-cv small{display:inline;margin-left:4px;color:var(--sub)}
+  .wr-cl .wr-rel{display:inline;margin-right:10px}.wr-cl .wa-ev{display:inline-flex;margin-right:8px}
+  #it-o_legs{container-type:inline-size}
+  @container (max-width:800px){.wr-tw{display:none}.wr-m{display:block}}
   @media (max-width:600px){.wr-tw{display:none}.wr-m{display:block}.wr-ld{flex-direction:column;gap:4px}}
  </style>`);
 }
