@@ -4477,7 +4477,7 @@ document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLower
 
 /* 総点検：Phase×作品×基準日×ページ */
 function aliasCheck(){const keep={...S},miss=[];S.phase=3;S.karte=true;S.mv='all';S.psec='all';for(const [t,id] of Object.entries(ALIAS)){const it=ITEMS.find(x=>x.id===id);if(!it){miss.push([t,id,'項目なし']);continue}
-  const ok=[['t1',-12],['t3',23]].some(([k,d])=>{S.title=k;S.day=d;S.page=it.page;S.deepOpen[it.page]=true;if(!avail(it,d))return false;render();return !!$('#it-'+id)});if(!ok)miss.push([t,id,'表示されない'])}
+  const ok=[['t1',-12],['t3',23]].some(([k,d])=>{S.title=k;S.day=d;S.page=it.page;S.deepOpen[it.page]=true;if(it.pm)S.pm=it.pm;if(!avail(it,d))return false;render();return !!$('#it-'+id)});if(!ok)miss.push([t,id,'表示されない'])}
   Object.assign(S,keep);render();return {total:Object.keys(ALIAS).length,miss}}
 function selfCheck(){const keep={...S,deepOpen:{...S.deepOpen}},bad=[];let n=0;S.quiet=false;S.client=true;S.mv='all';S.psec='all';PAGES.forEach(p=>S.deepOpen[p.k]=true);
   const NGf=(ph,kt)=>new RegExp(['宣伝効果指数'].concat(kt?[]:['認知率','観たい率'],ph<2?['満足度','NPS']:[]).join('|'));
