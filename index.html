@@ -1336,6 +1336,7 @@ table.ex-t td.nw{white-space:nowrap}
 .kb-fs{font-weight:700;font-size:12.5px;color:var(--accent2)}.kb-fs small{font-weight:400;color:var(--sub);margin-left:6px}
 .kb-fk{font-size:11.5px;color:var(--sub)}.kb-fv{font-size:26px;line-height:1.2}.kb-fv small{font-size:13px;margin-left:2px;color:var(--sub)}
 .kb-fm{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11.5px}
+.kb-fk .nb{display:inline-block}.kb-l2{flex-basis:100%}
 .kb-ar{align-self:center;text-align:center;color:var(--accent);font-weight:700}
 .kb-l{color:var(--sub);font-size:11px}
 .kb-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
@@ -4549,7 +4550,7 @@ if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&location.protocol!=='f
    数字はすべて見本（作品ごとに乱数で作る）。本番は各データソースに置き換える。 */
 const ROLES=[
   {k:'budget',n:'全体宣伝費',s:'宣伝費',c:'#55606b'},
-  {k:'tv',n:'TV露出（CM・番組）',s:'TV',c:'#9f5463'},
+  {k:'tv',n:'TV露出（CM・パブ）',s:'TV',c:'#9f5463'},
   {k:'cinema',n:'映画館予告',s:'劇場予告',c:'#9c4f3e'},
   {k:'digital',n:'デジタル広告',s:'デジタル',c:'#b06a12'},
   {k:'sns',n:'SNS（公式）',s:'SNS',c:'#1b3a5b'},
@@ -4706,7 +4707,7 @@ function aiNotes(T,d,scope){const L=[],o=xd(T),pn=`類似作${PEERS.length}本�
   if(!scope||scope==='role'||scope==='pos'){ROLES.filter(x=>x.k!=='budget').forEach(x=>{const m=roleMain(T,x.k,d);if(!(d<0&&m.p<.85)||fN(m.exp)==='0')return;
     const c={tv:'PAID_TV',digital:'PAID_DIGITAL'}[x.k];let ad='';
     if(c&&!T.ev.some(e=>e.ch===c&&e.d<=d&&e.d+(e.len||1)-1>=d)){const nx=T.ev.filter(e=>e.ch===c&&e.d>d).sort((a,b)=>a.d-b.d)[0];ad=nx?`いまは出稿のない期間で、次は${md(dateOf(T,nx.d))}からの予定です。`:'この先の出稿の予定はありません。'}
-    L.push({lv:'warn',sv:1-m.p,t:`${x.n}：目標ペースの ${Math.round(m.p*100)}%`,b:`類似作の進み方から出した「いまの目安」${fN(m.exp)}${m.u}に対して ${fN(m.v)}${m.u}。${ad}`,go:'team',rv:x.k})})}
+    L.push({lv:'warn',sv:1-m.p,t:`${x.k==='tv'?'TV CMの本数':x.n}：目標ペースの ${Math.round(m.p*100)}%`,b:`類似作の進み方から出した「いまの目安」${fN(m.exp)}${m.u}に対して ${fN(m.v)}${m.u}。${x.k==='tv'?`TVパブの ${fN(xcum(T,'pbN',d))}本は含みません。`:''}${ad}`,go:'team',rv:x.k})})}
   if(!scope||scope==='acts'){const all=T.ev.filter(e=>e.d+2<=d&&e.d>=d-28),
       c=all.filter(e=>!nearOpen(e)).map(e=>{const a=avgR(T,'buzz',e.d,e.d+2),b=avgR(T,'buzz',e.d-5,e.d-1);return {e,a,b,l:a!=null&&b>0?a/b:0}}).sort((a,b)=>b.l-a.l)[0];
     if(c&&c.l>=1.2){const mt=all.filter(e=>e.d===c.e.d);
@@ -4981,7 +4982,7 @@ Object.assign(XS,{
   oxi:{n:'公式のインプレッション',u:'回',c:'#1b3a5b',a:T=>xd2(T).oxi},
   auth:{n:'投稿者数（日別の合計）',u:'人',c:M.buzz.c,a:T=>xd2(T).auth},
   bimp:{n:'話題の推定インプレッション',u:'回',c:M.buzz.c,a:T=>xd2(T).bimp},
-  reach:{n:'推定リーチ',u:'人',c:'#0e7490',a:T=>xd2(T).reach}});
+  reach:{n:'推定リーチ（TV・劇場予告を除く）',u:'人',c:'#0e7490',a:T=>xd2(T).reach}});
 const KB=[
   {g:'広告',sub:'デジタル広告（有料）',c:'#b06a12',m:[['表示回数','dimp'],['動画再生','dview'],['リンククリック','dclk']],rv:'digital'},
   {g:'YouTube・TikTok',sub:'公式の動画（広告含む）',c:'#c4302b',m:[['動画再生数','vid']],rv:'sns'},
@@ -5013,10 +5014,10 @@ I('home','h_board','いまの数字',12,[],(T,d)=>{const p=S.per,pmed=f=>med(PEE
       ${g.m.length>1?`<span class="kb-s">${g.m.slice(1).map(([n,k])=>{const c=pv(T,k,p,d),q=pvPrev(T,k,p,d);return `<span><em>${n}</em><b class="num">${fp(k,p,c)}</b>${q?`<small>${perCmp(p)} ${pctTx(c/q-1)}</small>`:''}</span>`}).join('')}</span>`:''}</button>`};
   const imp=X=>w=>w?xsum(X,'dimp',w[0],w[1])+xsum(X,'oxi',w[0],w[1])+xsum(X,'bimp',w[0],w[1]):null,I1=imp(T)(perW(p,d)),Ip=imp(T)(perPrev(p,d)),rch=pv(T,'reach',p,d),
     B=pv(T,'buzz',p,d),Bp=pvPrev(T,'buzz',p,d),S1=pv(T,'ses',p,d),Sp=pvPrev(T,'ses',p,d),TK=pv(T,'tk',p,d),cm=perCmp(p),
-    flow=[['届いた量','推定インプレッション（広告＋公式＋話題）',I1,'回',Ip?I1/Ip-1:null,`推定リーチ ${fN(rch)}人`,pmed(X=>imp(X)(perW(p,d)))],['エンゲージメント','SNS話題の投稿数',B,'件',Bp?B/Bp-1:null,`投稿者 ${fN(pv(T,'auth',p,d))}人`,pmed(X=>pv(X,'buzz',p,d))],['行動','公式サイトのセッション',S1,'回',Sp?S1/Sp-1:null,`チケットページへ ${fN(TK)}回`,pmed(X=>pv(X,'ses',p,d))]];
+    flow=[['届いた量','推定インプレッション<span class="nb">（デジタル広告＋公式SNS＋話題）</span>',I1,'回',Ip?I1/Ip-1:null,`推定 ${fN(rch)}人に届いた（TV・劇場予告を除く）`,pmed(X=>imp(X)(perW(p,d)))],['エンゲージメント','SNS話題の投稿数',B,'件',Bp?B/Bp-1:null,`投稿者 ${fN(pv(T,'auth',p,d))}人`,pmed(X=>pv(X,'buzz',p,d))],['行動','公式サイトのセッション',S1,'回',Sp?S1/Sp-1:null,`チケットページへ ${fN(TK)}回`,pmed(X=>pv(X,'ses',p,d))]];
   const sc=scoreOf(T,d),[tc]=toneOf(sc);
   return {d:`${perN(p)}＝${perTx(T,p,d)}（${md(dateOf(T,d))}時点）`,h:`<div class="x-ctl kb-per"><span class="kb-l">フォーカスする期間</span>${perSeg()}</div>
-    <div class="kb-flow">${flow.map((x,i)=>`<div class="kb-f"><span class="kb-fs">${i+1}　${x[0]}<small>${perN(p)}</small></span><span class="kb-fk">${x[1]}</span><span class="kb-fv num">${fN(x[2])}<small>${x[3]}</small></span><span class="kb-fm">${cm?dpx(x[4],cm):dpx(x[6]?x[2]/x[6]-1:null,'類似作の中央値と')}<span class="kb-l">｜${x[5]}</span></span></div>${i<2?'<span class="kb-ar">→</span>':''}`).join('')}</div>
+    <div class="kb-flow">${flow.map((x,i)=>`<div class="kb-f"><span class="kb-fs">${i+1}　${x[0]}<small>${perN(p)}</small></span><span class="kb-fk">${x[1]}</span><span class="kb-fv num">${fN(x[2])}<small>${x[3]}</small></span><span class="kb-fm">${cm?dpx(x[4],cm):dpx(x[6]?x[2]/x[6]-1:null,'類似作の中央値と')}<span class="kb-l kb-l2">${x[5]}</span></span></div>${i<2?'<span class="kb-ar">→</span>':''}`).join('')}</div>
     <div class="kb-tiles">${KB.map(tile).join('')}</div>
     <div class="kb-foot"><span class="kb-l">類似作${PEERS.length}本の同じ時期とくらべた総合の位置</span>${pill(tc==='good'?'good':tc==='bad'?'bad':'neu',TIERS[tierOf(sc)])}<button class="ai-go" data-xdeep="h_verdict">くわしく（指数の作り方）›</button></div>`}});
 /* オーガニックの4つの数字も、同じ期間で */
