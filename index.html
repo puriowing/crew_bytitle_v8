@@ -2085,6 +2085,8 @@ const cur=()=>TT[S.title];
 /* ================= 系列の取り出し ================= */
 const at=(T,k,d)=>d<D0||d>D1?null:T.s[k][d-D0];
 const sumR=(T,k,a,b)=>{let x=0;for(let d=Math.max(a,D0);d<=Math.min(b,D1);d++)x+=T.s[k][d-D0]||0;return x};
+/* 実施した日の数字が、前日の何倍か。前日の数が小さすぎるときは出さない。画面の「×」は、すべてこの比べ方 */
+const dayX=(T,k,f)=>{const a=avgR(T,k,f,f),b=avgR(T,k,f-1,f-1);return a!=null&&b!=null&&b>=(T.real?5:k==='clip'?3:20)?a/b:null},dxT=v=>'×'+(v>=9.95?Math.round(v):v.toFixed(1));
 const avgR=(T,k,a,b)=>{const v=[];for(let d=Math.max(a,D0);d<=Math.min(b,D1);d++){const x=T.s[k][d-D0];if(x!=null)v.push(x)}return v.length?mean(v):null};
 const slice=(T,k,a,b,cut)=>{const v=[];for(let d=a;d<=b;d++)v.push(d>cut?null:at(T,k,d));return v};
 const RATE=new Set(['aware','intent','sent','neg','score','sat','nps']);
@@ -4037,7 +4039,7 @@ function segHTML(T,e,d){const o=segOf(T,e,d);if(o===null&&e.d+2>d)return `<div c
 /* 施策の結論：いちばん上に1つだけ */
 function evVdHTML(T,e,d){const q=evVd(T,e,d);if(!q)return '';const o=has(3)?absUp(T,e,'buzz',d):null,nt=baseNt(T,e.d);
   const ro=e.cost&&has(6)?roiOf(T,e,d):null,ri=ro&&(ro.out||ro.inn),rt=ri?tierOf(ri.score):null,ld=(q.v>=60?'よく効いた施策':q.v>=40?'効きは、ふつうの施策':'効きが小さかった施策')+(rt==null?'':rt>=3?'。費用あたりの効果も高め':rt===2?'。費用あたりの効果は、ふつう':'。ただし、費用あたりの効果は低め');
-  return `<div class="ev-ld ${q.c}">${ld}</div><div class="ev-vd"><span class="ev-vk">効き具合<small>反応の伸び（${upKeys().map(k=>M[k].n).slice(0,2).join('・')}など）が、${q.by}どの位置か（50が真ん中）</small></span><span class="ev-vs"><b class="num">${q.v}</b><small>／100</small>${pill(q.c,q.t)}</span>${o&&o.base>0?`<span class="ev-vt">話題は3日間で ${fN(o.tot)}件。実施前7日間${nt?`（${nt}）`:''}の3日分 ${fN(o.base)}件の ${f1(o.tot/o.base)}倍です。</span>`:''}</div>`}
+  return `<div class="ev-ld ${q.c}">${ld}</div><div class="ev-vd"><span class="ev-vk">効き具合<small>反応の伸び（${upKeys().map(k=>M[k].n).slice(0,2).join('・')}など）が、${q.by}どの位置か（50が真ん中）</small></span><span class="ev-vs"><b class="num">${q.v}</b><small>／100</small>${pill(q.c,q.t)}</span>${o&&o.base>0?`<span class="ev-vt">${(x=>x!=null?`話題は、実施した日が前日の <b>${f1(x)}倍</b>（${fN(avgR(T,'buzz',e.d,e.d))}件）。3日間では`:'話題は3日間で')(dayX(T,'buzz',e.d))} ${fN(o.tot)}件で、実施前7日間${nt?`（${nt}）`:''}の3日分 ${fN(o.base)}件の ${f1(o.tot/o.base)}倍です。</span>`:''}</div>`}
 const evDetail=(T,e,d)=>rxBanner(T,e,d)+crStrip(T,e)+evVdHTML(T,e,d)+roiHTML(T,e,d)+segHTML(T,e,d)+expoHTML(T,e,d)+rxHTML(T,e,d)+evDetail0(T,e,d);
 
 const SEG6=[[0,1],[2,3],[4,5],[6,7],[8,9],[10,11]],SEG7=[[0,1],[2,3],[4,5,6],[7,8],[9,10],[11,12,13]],SEG6N=['女性 10〜20代','女性 30〜40代','女性 50代以上','男性 10〜20代','男性 30〜40代','男性 50代以上'];
@@ -4295,7 +4297,7 @@ function rpBoard(T,d){const ks=['aware','intent','buzz','search','clip','sat'].f
   return `<div class="rp-page">${rpHead(T,'製作委員会への報告',`${md(dateOf(T,d-6))}〜${md(dateOf(T,d))}（${relLbl(d)}）｜公開 ${md(dateOf(T,0))}｜${T.kind}・${T.genre}`)}
     <div class="rp-sec"><h2>1　興収の見込み</h2>${k1.length?`<div class="kpis">${k1.join('')}</div>`:''}${tw?`<p>${twoTx(tw)}${tw.act?'':'（初動比率は類似作の中央値）'}</p>`:''}</div>
     <div class="rp-sec"><h2>2　関心の動き（直近7日）</h2>${ks.length?mRows(T,d,ks):'<p>この時点で出せる数字はありません。</p>'}</div>
-    <div class="rp-sec"><h2>3　効いた施策（直近4週）</h2>${top.length?`<table class="ex-t"><tr><th>日付</th><th>施策</th><th class="r">話題の伸び</th></tr>${top.map(x=>`<tr><td>${md(dateOf(T,x.e.d))}</td><td>${x.g.map(e=>`${esc(e.label)}<small>${CH[e.ch].n}</small>`).join('')}</td><td class="r num">×${x.f.toFixed(1)}</td></tr>`).join('')}</table><p class="rp-n">話題の伸び＝実施後3日と実施前7日の話題の量（1日平均）の比。同じ日に行った施策は、反応を分けて測れないため1行にまとめています。広告は比べていません。</p>`:'<p>比べられる施策はまだありません。</p>'}</div>
+    <div class="rp-sec"><h2>3　効いた施策（直近4週）</h2>${top.length?`<table class="ex-t"><tr><th>日付</th><th>施策</th><th class="r">話題の伸び</th></tr>${top.map(x=>`<tr><td>${md(dateOf(T,x.e.d))}</td><td>${x.g.map(e=>`${esc(e.label)}<small>${CH[e.ch].n}</small>`).join('')}</td><td class="r num">${x.f.toFixed(1)}倍</td></tr>`).join('')}</table><p class="rp-n">話題の伸び＝実施後3日と実施前7日の話題の量（1日平均）の比。同じ日に行った施策は、反応を分けて測れないため1行にまとめています。広告は比べていません。</p>`:'<p>比べられる施策はまだありません。</p>'}</div>
     <div class="rp-sec"><h2>4　来週の予定</h2>${nx.length?`<ul>${nx.map(e=>`<li>${evLine(T,e)}</li>`).join('')}</ul>`:'<p>来週の施策の予定はありません。</p>'}</div>
     <div class="rp-foot">${md(dateOf(T,d))}までの数字｜類似作 ${PEERS.length}本との比較（類似作の作品名・個別の数字は出していません）</div></div>`}
 function rpTheater(T,d){const ks=['aware','intent','buzz','search','clip'].filter(k=>mAvail(k,d)),scx=scFixed(d)?T.screens+'スクリーン':'約'+scAbout(T)+'スクリーン（予定）',o3=p=>sumR(p,'gross',0,2)*1e4;
@@ -4763,9 +4765,9 @@ function aiNotes(T,d,scope){const L=[],o=xd(T),pn=`類似作${PEERS.length}本�
       L.push({lv:'good',sv:9,t:`直近4週で、話題をいちばん増やしたのは${mt.map(e=>`「${e.label}」`).join('と')}`,b:`3日間で約${fN(Math.round((c.a-c.b)*3/100)*100)}件増え、効き具合は ${c.v.v}（50が真ん中）。${mt.length>1?'同じ日の施策なので、どちらが効いたかは分けられません。':''}実施から3日間の話題は、実施前7日間の ${f1(c.l)}倍でした。${d>=0?(bo=>c.e.cost?`同じ種類（${CH[c.e.ch].n}）をもう1回行うなら、前回の費用は ${fN(c.e.cost*1e4)}円です${bo?'（宣伝費の上積みが要ります）':''}。`:c.e.ch==='OWNED'?'費用のかからない公式SNSの投稿なので、次もすぐに足せます。':'')((b=>!!b&&b.p>100)(budOf(T,d))):''}${(h=>h?h.l<1.05?`効き具合の点数は「${h.e.label}」の ${h.v} が上ですが、話題は実施前の ${f1(h.l)}倍で、増えてはいません（類似作より減り方が小さかった、という点数です）。`:`類似作と比べた点数（効き具合）では「${h.e.label}」の ${h.v} が上です。`:'')(all.filter(e=>!nearOpen(e)&&!isAd(e)&&e.d!==c.e.d).map(e=>{const a=avgR(T,'buzz',e.d,e.d+2),b=avgR(T,'buzz',e.d-7,e.d-1),v=evVd(T,e,d);return {e,l:b>0?a/b:0,v:v?v.v:0}}).filter(x=>x.v>c.v.v&&x.l>0).sort((a,b)=>b.v-a.v)[0])}${all.some(nearOpen)?'公開日前後の施策は、公開そのものの伸びが混ざるため外しています。':''}`,src:`実施後3日の話題 1日平均 ${fN(c.a)}件 ／ 実施前7日 1日平均 ${fN(c.b)}件`,go:'acts'})}}
   {const nx=T.ev.find(e=>e.d>d&&e.d<=d+14);if(nx&&(!scope||scope==='acts')){const pl=nxLift(nx),prep='前日までに公式サイトとチケット導線を整えておくと、取りこぼしが減ります。';
     L.push({lv:'info',t:`${nx.d-d}日後「${nx.label}」`,b:!pl?'類似作に同じ種類の施策が少なく、比べられません。エンゲージメントを時間単位で見張る準備をしておきます。'
-      :nearOpen(nx)?`公開日に近い施策です。類似作ではこのあと検索が ×${f1(pl.r)} になりましたが、公開そのものの伸びも含みます。${prep}`
-      :pl.r<1.05?`類似作の同じ種類の施策では、そのあと検索は${pl.r<.95?'増えていません':'ほぼ変わっていません'}（×${f1(pl.r)}、${pl.n}本の中央値）。検索ではなく、話題やエンゲージメントの変化で見てください。`
-      :`類似作では同じ種類の施策のあと、検索が ×${f1(pl.r)} になりました（${pl.n}本の中央値）。${prep}`,go:'acts'})}}
+      :nearOpen(nx)?`公開日に近い施策です。類似作ではこのあと検索が ${f1(pl.r)}倍になりましたが、公開そのものの伸びも含みます。${prep}`
+      :pl.r<1.05?`類似作の同じ種類の施策では、そのあと検索は${pl.r<.95?'増えていません':'ほぼ変わっていません'}（${f1(pl.r)}倍、${pl.n}本の中央値）。検索ではなく、話題やエンゲージメントの変化で見てください。`
+      :`類似作では同じ種類の施策のあと、検索が ${f1(pl.r)}倍になりました（${pl.n}本の中央値）。${prep}`,go:'acts'})}}
   if(!scope||scope==='role'){const cpv=o.dm.filter(m=>m.vr>0).map(m=>({n:m.n,v:m.cpm/1000/m.vr})).sort((a,b)=>b.v-a.v),w=cpv[0],b=cpv[cpv.length-1];
     if(w&&b&&w.v/b.v>1.6)L.push({lv:'info',t:`デジタル広告：再生単価は ${w.n} が ${b.n} の ${f1(w.v/b.v)}倍`,b:`配分を${b.n}に寄せる余地があります（狙う層が違う場合は除く）。`,go:'team',rv:'digital'})}
   if(d>=0&&(!scope||scope==='organic')){const s=at(T,'score',d);if(s!=null){const P=PEERS.map(p=>at(p,'score',d)).filter(y=>y>0),pm=P.length>=4?qt(P,.5):null,df=pm?s-pm:0,sm=pm?`類似作の中央値 ${pm.toFixed(2)}`:'',t=`レビューの点数 ${f2(s)}（Filmarks）`,
@@ -4931,7 +4933,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-xrv],[da
 const AQ=[
   {q:'類似作とくらべて、いまの勢いを一言で',f:(T,d)=>{const sc=['buzz','search','clip','oeng','ses'].map(k=>pctOf(xcum(T,k,d),PEERS.map(p=>xcum(p,k,d)))),m=Math.round(mean(sc));return `類似作${PEERS.length}本の同じ時期とくらべると、全体で「${TIERS[tierOf(m)]}」（${m}/100）です。いちばん強いのは${XS[['buzz','search','clip','oeng','ses'][sc.indexOf(Math.max(...sc))]].n}、いちばん弱いのは${XS[['buzz','search','clip','oeng','ses'][sc.indexOf(Math.min(...sc))]].n}。`},go:'pos'},
   {q:'類似作とくらべて、遅れている数字は？',f:(T,d)=>{const L=['buzz','search','clip','oeng','ses','art'].map(k=>({k,r:xcum(T,k,d)/(med(PEERS.map(p=>xcum(p,k,d)))||1)-1})).sort((a,b)=>a.r-b.r);return `類似作${PEERS.length}本の中央値と、公開日をそろえて比べました。遅れているのは ${L.slice(0,2).map(x=>`${XS[x.k].n}（${pctTx(x.r)}）`).join('、')}。いちばん進んでいるのは ${XS[L[L.length-1].k].n}（${pctTx(L[L.length-1].r)}）です。`},go:'pos'},
-  {q:'今週いちばん効いた施策は？',f:(T,d)=>{const L=T.ev.filter(e=>e.d<=d&&e.d>=d-13).map(e=>({e,l:(avgR(T,'buzz',e.d,e.d+2)||0)/(avgR(T,'buzz',e.d-7,e.d-1)||1)})).sort((a,b)=>b.l-a.l);return L.length?`直近2週では「${L[0].e.label}」（${CH[L[0].e.ch].n}）。実施から3日間の話題が、実施前の ×${f1(L[0].l)} でした。${L[1]?`次は「${L[1].e.label}」（×${f1(L[1].l)}）。`:''}`:'直近2週に実施した施策はありません。'},go:'acts'},
+  {q:'今週いちばん効いた施策は？',f:(T,d)=>{const L=T.ev.filter(e=>e.d<=d&&e.d>=d-13).map(e=>({e,l:(avgR(T,'buzz',e.d,e.d+2)||0)/(avgR(T,'buzz',e.d-7,e.d-1)||1)})).sort((a,b)=>b.l-a.l);return L.length?`直近2週では「${L[0].e.label}」（${CH[L[0].e.ch].n}）。実施から3日間の話題が、実施前の ${f1(L[0].l)}倍でした。${L[1]?`次は「${L[1].e.label}」（${f1(L[1].l)}倍）。`:''}`:'直近2週に実施した施策はありません。'},go:'acts'},
   {q:'目標から遅れている担当は？',f:(T,d)=>{const L=ROLES.filter(x=>x.k!=='budget').map(x=>({x,m:roleMain(T,x.k,d)})).sort((a,b)=>a.m.p-b.m.p);return `目安に対していちばん遅れているのは ${L[0].x.n}（${Math.round(L[0].m.p*100)}%）、次が ${L[1].x.n}（${Math.round(L[1].m.p*100)}%）。進んでいるのは ${L[L.length-1].x.n}（${Math.round(L[L.length-1].m.p*100)}%）です。`},go:'team'},
   {q:'デジタル広告の配分を見直すなら？',f:(T,d)=>{const o=xd(T),L=o.dm.filter(m=>m.vr>0).map(m=>({n:m.n,cpv:m.cpm/1000/m.vr,sh:m.sh})).sort((a,b)=>a.cpv-b.cpv);return `再生単価がいちばん安いのは ${L[0].n}（${f1(L[0].cpv)}円・配分${Math.round(L[0].sh*100)}%）、高いのは ${L[L.length-1].n}（${f1(L[L.length-1].cpv)}円・配分${Math.round(L[L.length-1].sh*100)}%）。狙う層が同じなら、${L[L.length-1].n}から${L[0].n}へ1割ほど移す案が考えられます。`},go:'team',rv:'digital'},
   {q:'次の解禁で気をつけることは？',f:(T,d)=>{const nx=T.ev.find(e=>e.d>d&&e.ch!=='PAID_DIGITAL');if(!nx)return 'この先に予定された解禁はありません。';const pL=PEERS.map(p=>lvM(p,evMatch(p,nx),3)).filter(Boolean),pm=pL.length>=FX_MIN?{bz:med(pL.map(x=>x.bz)),ses:med(pL.map(x=>x.ses))}:null;return `次は ${md(dateOf(T,nx.d))}「${nx.label}」。${pm?`類似作の同じ種類の解禁では、72時間で話題 ${fN(pm.bz)}件、サイト ${fN(pm.ses)}回でした（中央値）。`:''}解禁の時間に合わせて、公式サイトのトップとチケット導線を更新し、時間ごとのエンゲージメントを見張ってください。`},go:'acts'}];
@@ -5193,7 +5195,7 @@ const liftOf=(X,e,k)=>{if(!e)return null;const b=avgR2(X,k,e.d-7,e.d-1),a=avgR2(
   return {d:'新しい順に10件｜効き具合＝実施後の伸びを、類似作の同じ種類の施策とくらべた位置（0〜100、50＝真ん中）｜ほかの数字は、実施から3日間の合計',h:xtw(`<tr><th>日付</th><th>施策</th><th>効き具合</th><th class="r">伸び（話題）</th>${K.map(k=>`<th class="r">${k[1]}</th>`).join('')}</tr>${L.map(e=>{const s=isAd(e)?null:evEff(T,e,d);
     return `<tr><td>${md(dateOf(T,e.d))}<small>${relLbl(e.d)}</small></td><td><span class="chip" style="background:${CH[e.ch].c};color:#fff;border-color:${CH[e.ch].c}">${CH[e.ch].n}</span><div style="margin-top:3px">${e.label}</div></td>
     <td class="ef-s">${s==null?`<span class="kb-l">${isAd(e)?'広告は対象外':'実施から3日目に出ます'}</span>`:`<span class="ef-b"><i style="width:${s}%;background:${s>=60?'var(--goodtx)':s>=40?'#8a929a':'var(--badtx)'}"></i></span><b class="num">${s}</b>${pill(s>=60?'good':s>=40?'neu':'bad',TIERS[tierOf(s)])}`}</td>
-    <td class="r num">×${f2(liftOf(T,e,'buzz')||0)}</td>${K.map(([k])=>{const x=v(e,k),hi=x>=base(k)*1.5;return `<td class="r num ${hi?'kb-hi':''}">${fN(x)}</td>`}).join('')}</tr>`}).join('')}`)+`<div class="note">効き具合は、施策の記録・報告書と同じ点数です。広告は出稿量で結果が変わるため、点数を出しません。伸び＝実施から3日間の話題の平均を、実施前7日間の平均とくらべた倍率。実数の色つき＝この一覧の中央値の1.5倍以上。</div>`}}}}
+    <td class="r num">${f1(liftOf(T,e,'buzz')||0)}倍</td>${K.map(([k])=>{const x=v(e,k),hi=x>=base(k)*1.5;return `<td class="r num ${hi?'kb-hi':''}">${fN(x)}</td>`}).join('')}</tr>`}).join('')}`)+`<div class="note">効き具合は、施策の記録・報告書と同じ点数です。広告は出稿量で結果が変わるため、点数を出しません。伸び＝実施から3日間の話題の平均を、実施前7日間の平均とくらべた倍率。実数の色つき＝この一覧の中央値の1.5倍以上。</div>`}}}}
 
 /* ---------- 並び順：①見込み ②AI／注意点 ③担当／いまの数字 ④施策の効果 ---------- */
 {const order=['h_fc','h_ai','h_todo','h_roles','h_board','h_evnums'],home=ITEMS.filter(x=>x.page==='home'),rest=home.filter(x=>!order.includes(x.id)),first=ITEMS.findIndex(x=>x.page==='home');
@@ -6298,9 +6300,9 @@ I('outlook','o_wkact','公開後の施策と週末の落ち方',12,[],(T,d)=>{co
   const rows=[];let pg=null;
   for(let i=1;i<=k;i++){const rT=gl10W(T,i)/gl10W(T,i-1),rp=PEERS.filter(p=>gl10W(p,i-1)>0).map(p=>gl10W(p,i)/gl10W(p,i-1)),m=med(rp),gap=rT-m,eff=pg==null?null:gap-pg;
     rows.push({i,rT,m,q1:qt(rp,.25),q3:qt(rp,.75),gap,eff,ev:T.ev.filter(e=>e.d>=7*(i-1)+3&&e.d<=7*i+2)});pg=gap}
-  const bz=e=>{const b=avgR(T,'buzz',e.d-7,e.d-1),z=Math.min(e.d+2,d),a=sumR(T,'buzz',e.d,z)/(z-e.d+1);return b>0?a/b:null};
+  const bz=e=>dayX(T,'buzz',e.d);
   const sg=v=>(v>=0?'+':'−')+Math.abs(Math.round(v*100))+'pt',jd=r=>r.eff==null?'<span class="tone neu">前の週なし</span>':r.eff>=.04?'<span class="tone good">落ち方が緩んだ</span>':r.eff<=-.04?'<span class="tone bad">落ち方が速まった</span>':'<span class="tone neu">差は小さい</span>';
-  const evs=r=>r.ev.length?r.ev.map(e=>{const b=bz(e);return `<span class="wa-ev"><i class="cdot" style="background:${CH[e.ch].c}"></i>${escT(e.label)}${b!=null?`<small>話題 ×${f1(b)}</small>`:''}</span>`}).join(''):'<span class="wa-no">施策なし</span>';
+  const evs=r=>r.ev.length?r.ev.map(e=>{const b=bz(e);return `<span class="wa-ev"><i class="cdot" style="background:${CH[e.ch].c}"></i>${escT(e.label)}${b!=null?`<small>話題 ${dxT(b)}</small>`:''}</span>`}).join(''):'<span class="wa-no">施策なし</span>';
   const wv=rows.filter(r=>r.ev.length&&r.eff!=null),best=wv.slice().sort((a,b)=>b.eff-a.eff)[0],worst=wv.slice().sort((a,b)=>a.eff-b.eff)[0];
   const lead=best&&best.eff>=.04?`落ち方をいちばん緩めたのは、${best.i+1}週目の週末（${best.ev.map(e=>'「'+escT(e.label)+'」').join('・')}）。類似作と比べた差が、前の週より <b class="num">${sg(best.eff)}</b> 動きました。${worst&&worst.eff<=-.04?`逆に ${worst.i+1}週目の週末は ${sg(worst.eff)}。`:''}`
     :worst&&worst.eff<=-.04?`施策を行った週で、落ち方が緩んだ週はありません。${worst.i+1}週目の週末は、類似作と比べた差が ${sg(worst.eff)} 動きました。`
@@ -6311,7 +6313,7 @@ I('outlook','o_wkact','公開後の施策と週末の落ち方',12,[],(T,d)=>{co
     <div class="tw wa-tw"><table class="wa-t"><tr><th>週末</th><th>その週の施策</th><th class="r">前週比</th><th class="r">類似作</th><th class="r">差</th><th class="r">前の週からの変化</th><th></th></tr>${rows.slice().reverse().map(r=>`<tr class="${r.ev.length?'':'wa-dim'}"><td>${r.i+1}週目<small>${md(dateOf(T,7*r.i))}〜</small></td><td>${evs(r)}</td><td class="r num">${Math.round(r.rT*100)}%</td><td class="r num">${Math.round(r.m*100)}%</td><td class="r num">${sg(r.gap)}</td><td class="r num">${r.eff==null?'—':sg(r.eff)}</td><td>${jd(r)}</td></tr>`).join('')}</table></div>
     <div class="wa-m">${rows.slice().reverse().map(r=>`<div class="wa-c ${r.ev.length?'':'wa-dim'}"><div class="wa-ch"><b>${r.i+1}週目の週末</b><small>${md(dateOf(T,7*r.i))}〜</small>${jd(r)}</div><div class="wa-cn">前週比 <b class="num">${Math.round(r.rT*100)}%</b>（類似作 ${Math.round(r.m*100)}%・差 ${sg(r.gap)}）${r.eff!=null?`<br>前の週からの変化 <b class="num">${sg(r.eff)}</b>`:''}</div>${evs(r)}</div>`).join('')}</div>
     <div class="sub-h" style="margin-top:14px">週末の前週比の推移</div>${ch}
-    <div class="note">前週比は、週末3日間（金〜日）の興収を前の週末と比べた割合。「差」は、同じ週の類似作 ${PEERS.length}本 の前週比の中央値との差です。「前の週からの変化」は、その差が前の週からどれだけ動いたかで、作品そのものの強さ（口コミの強さ）の影響を除いて、その週の施策の影響の目安にしています。同じ週の施策はまとめて見ます。施策のない週の変化は、ふだんの揺れの大きさの目安です。「話題 ×」は、実施後3日間と実施前7日間の話題の量（1日平均）の比。</div>
+    <div class="note">前週比は、週末3日間（金〜日）の興収を前の週末と比べた割合。「差」は、同じ週の類似作 ${PEERS.length}本 の前週比の中央値との差です。「前の週からの変化」は、その差が前の週からどれだけ動いたかで、作品そのものの強さ（口コミの強さ）の影響を除いて、その週の施策の影響の目安にしています。同じ週の施策はまとめて見ます。施策のない週の変化は、ふだんの揺れの大きさの目安です。「話題 ×」は、実施した日の話題が、前日の何倍か。</div>
     <button class="btn" data-go="acts">施策の記録で、話題の伸びを見る ›</button>`}},{when:'post',hide:d=>d<9,any:[3,6]});
 (function(){const mv=id=>{const i=ITEMS.findIndex(x=>x.id===id);return i<0?null:ITEMS.splice(i,1)[0]},a=mv('o_goal'),b=mv('o_wkact'),j=ITEMS.findIndex(x=>x.id==='o_final');ITEMS.splice(j<0?ITEMS.length:j+1,0,...[a,b].filter(Boolean))})();
 Object.assign(ALIAS,{"目標まで": "o_goal","目標に必要な前週比": "o_goal","目標までの道筋": "o_goal","この先の週末の目安": "o_goal","公開後の施策と週末の落ち方": "o_wkact","施策の効き目（前週比）": "o_wkact","週末の前週比": "o_wkact"});
